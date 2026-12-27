@@ -1,12 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>The Don’s View</title><script>
-document.documentElement.classList.add('framed'); // рамка itch.io не прокручивается, прокручивается сама игра
-window.donTip = true; // ссылка «Поддержать автора»
-// Партия запоминается в браузере
+<html lang="en"><head><meta charset="utf-8"><title>The Don’s View</title>
+<meta name="description" content="A mafia management game set in 1958. Play in your browser on a computer or phone.">
+<meta property="og:title" content="The Don’s View"><meta property="og:image" content="thumb.jpg">
+<meta name="theme-color" content="#1C110A"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="The Don’s View"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+// Только для своего сайта: партия запоминается в браузере, а игра открывается и без интернета
 window.donStore = {
   load() { try { return localStorage.getItem('vzglyad-dona') || ''; } catch { return ''; } },
   save(t) { try { localStorage.setItem('vzglyad-dona', t); return true; } catch { return false; } },
 };
+window.donTip = true; // ссылка «Поддержать автора»
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 <meta name="claude:search" content="Пошаговая стратегия о мафиозной семье 1958 года в стиле нуар. Игрок в роли Дона захватывает бизнесы на карте Нью-Йорка, Флориды и Кубы, набирает бойцов, отмывает деньги, помогает чиновникам и штурмует цитадели трёх семей. Рисованные портреты и здания, обучение, справочник, сохранения. Mafia strategy management game, noir.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark">
@@ -4276,12 +4281,28 @@ button,
   top: 16px;
   right: 16px;
 }
+#tabs .tomenu {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #c9b48a;
+}
+#tabs .tomenu svg {
+  width: 22px;
+  height: 22px;
+}
+#tabs .tomenu:hover {
+  color: #f8dda4;
+}
 #tabs .full {
   align-self: center;
   width: 40px;
   min-height: 0;
   height: 34px;
-  margin-left: auto;
   padding: 0;
   border: 0;
   background: none;
@@ -4290,6 +4311,13 @@ button,
 }
 #tabs .full:hover {
   color: #f8dda4;
+}
+
+/* узкое окно: меню есть в строке вкладок, место названия отдано деньгам и звёздам */
+@media (min-width: 760px) and (max-width: 1020px) {
+  .logo {
+    display: none;
+  }
 }
 </style>
 </head>
@@ -4361,7 +4389,7 @@ GAME.ru = (addEventListener) => {
 /* ═══════════ ДАННЫЕ: города, точки, люди, чиновники ═══════════ */
 const LANG = 'ru';
 const AUTHOR = 'https://enifimov.itch.io/dons-view/purchase';
-const VERSION = '1.38'; // видна на заставке и в меню, совпадает с версией приложения
+const VERSION = '1.39'; // видна на заставке и в меню, совпадает с версией приложения
 const CITIES = [
   { id: 'ny', name: 'Нью-Йорк', at: 'в Нью-Йорке', cx: 210, x: 40, fam: 'red', chief: 'Капитан О’Хара' },
   { id: 'fl', name: 'Флорида', at: 'во Флориде', cx: 600, x: 430, fam: 'violet', chief: 'Шериф Пруитт' },
@@ -10279,7 +10307,10 @@ const tabs = () =>
         ? Object.keys(S.cand).filter((id) => S.nodes[id].o === 'player').length + S.fam.filter(canPromote).length
         : 0;
     return `<button type="button" role="tab" data-a="tab" data-v="${k}" aria-selected="${U.tab === k}">${narrow() ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${short}` : long}${n ? `<i class="n">${n}</i>` : ''}</button>`;
-  }).join('') + (narrow() ? '' : fullBtn());
+  }).join('') +
+  (narrow()
+    ? ''
+    : `<button type="button" class="tomenu" data-a="menu" data-v=""><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M4 7h16M4 12h16M4 17h16"/></svg>Меню</button>${fullBtn()}`);
 
 /* ── карта ── */
 // Звёзды розыска, как у полицейского жетона: последняя заполняется постепенно
@@ -12537,7 +12568,7 @@ GAME.en = (addEventListener) => {
 
 const LANG = 'en';
 const AUTHOR = 'https://enifimov.itch.io/dons-view/purchase';
-const VERSION = '1.38';
+const VERSION = '1.39';
 const CITIES = [
   { id: 'ny', name: 'New York', at: 'in New York', cx: 210, x: 40, fam: 'red', chief: 'Captain O’Hara' },
   { id: 'fl', name: 'Florida', at: 'in Florida', cx: 600, x: 430, fam: 'violet', chief: 'Sheriff Pruitt' },
@@ -18258,7 +18289,10 @@ const tabs = () =>
         ? Object.keys(S.cand).filter((id) => S.nodes[id].o === 'player').length + S.fam.filter(canPromote).length
         : 0;
     return `<button type="button" role="tab" data-a="tab" data-v="${k}" aria-selected="${U.tab === k}">${narrow() ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${short}` : long}${n ? `<i class="n">${n}</i>` : ''}</button>`;
-  }).join('') + (narrow() ? '' : fullBtn());
+  }).join('') +
+  (narrow()
+    ? ''
+    : `<button type="button" class="tomenu" data-a="menu" data-v=""><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>${fullBtn()}`);
 const starWord = (n) => (n === 1 ? 'star' : n > 1 && n < 5 ? 'stars' : 'stars');
 const wanted = (c = '', h = S.heat) => {
   const n = Math.floor(h / RULE.star);
