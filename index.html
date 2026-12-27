@@ -2065,6 +2065,39 @@ blockquote {
 .bub .row:empty {
   display: none;
 }
+.bub .skip {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: #c9b287;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.bub.mini {
+  align-items: center;
+  width: auto;
+  padding: 7px 16px 7px 8px;
+  gap: 11px;
+  color: #e6d7bb;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.bub.mini .pic {
+  width: 40px;
+  align-self: center;
+}
+.bub.mini b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 18px;
+}
 .spot {
   animation: spot 1.2s ease-in-out infinite;
   border-radius: 6px;
@@ -2488,14 +2521,6 @@ g.spot .halo {
   }
   .bub p {
     font-size: 15px;
-  }
-  .tart {
-    height: 66%;
-  }
-  .tmenu {
-    justify-content: flex-end;
-    width: 100%;
-    background: linear-gradient(transparent 38%, #0a0705 65%);
   }
   .cons,
   .don {
@@ -4319,6 +4344,157 @@ button,
     display: none;
   }
 }
+
+/* главный экран на телефоне: картинка сверху, меню под ней */
+@media (max-width: 759px) {
+  .title-on #title {
+    display: flex;
+    flex-direction: column;
+  }
+  .tart {
+    position: static;
+    flex: 1 0 clamp(200px, 36vh, 330px);
+    height: auto;
+    min-height: 0;
+    -webkit-mask: linear-gradient(#000 82%, transparent);
+    mask: linear-gradient(#000 82%, transparent);
+  }
+  .tmenu {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 520px;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 4px 24px 16px;
+    background: none;
+  }
+  .tmenu > * {
+    grid-column: 1 / -1;
+  }
+  .tmenu > [data-a='load'],
+  .tmenu > [data-a='help'],
+  .tmenu > .langs,
+  .tmenu > .give {
+    grid-column: auto;
+  }
+  .tmenu > .give {
+    align-self: center;
+    justify-self: start;
+  }
+  .tmenu > .langs + .give {
+    justify-self: end;
+  }
+  .tmenu h1 {
+    font-size: clamp(44px, 13.5vw, 64px);
+  }
+  .tmenu p {
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+  .tmenu .ver {
+    margin: 0;
+  }
+}
+@media (max-width: 359px) {
+  .tmenu > .langs,
+  .tmenu > .langs + .give {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+.menu .langs {
+  justify-content: center;
+  margin: 0;
+}
+
+.tag .nm {
+  font: inherit;
+  color: inherit;
+}
+
+/* обзор семьи: специальности и бойцы одним взглядом */
+.ros {
+  margin-bottom: 16px;
+}
+.skills {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+.skills button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 6px 11px 6px 8px;
+  border: 1px solid #39435380;
+  border-radius: 5px;
+  background: #1c222d;
+  color: #e6d7bb;
+  text-align: left;
+  cursor: pointer;
+}
+.skills b {
+  font: 700 16px/1.1 var(--nar);
+}
+.skills em {
+  font: 700 18px/1 var(--nar);
+  color: #f6d595;
+}
+.skills .none {
+  border-style: dashed;
+  background: none;
+  color: var(--mut);
+}
+.skills .none .sp {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.skills .none em {
+  font-size: 15px;
+  color: #f0948a;
+}
+.skills [aria-pressed='true'] {
+  border: 1px solid var(--gold);
+  background: #3a2e1a;
+}
+.skfx {
+  margin: 10px 0 0;
+}
+.ros .men {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  max-height: none;
+  margin-top: 14px;
+  overflow: visible;
+}
+.does strong {
+  color: #f6d595;
+}
+@media (max-width: 1180px) {
+  .skills {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 759px) {
+  .skills {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ros .men {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+tr.got td {
+  font-weight: 700;
+}
+tr.got td:first-child::after {
+  content: ' ✓';
+}
 </style>
 </head>
 <body><div id="sprites"></div><div id="game"><header id="hud"></header><nav id="tabs" role="tablist" aria-label="Разделы"></nav><main id="app"></main></div>
@@ -4327,7 +4503,7 @@ button,
 <script>
 {
 /* ═══════════ ЯЗЫК: игра собрана на двух языках, оболочка запускает одну из сборок ═══════════
-   Партия хранит имена и хронику готовым текстом, поэтому у каждого языка своя сохранённая партия */
+   Партия хранит имена и хронику готовым текстом. Когда язык меняется, Lang.turn переводит их по словарю Lang.words */
 const GAME = {};
 const Lang = {
   now: '',
@@ -4364,7 +4540,7 @@ const Lang = {
     if (GAME[kept]) return kept;
     return /^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'ru' : 'en';
   },
-  go(k, load) {
+  go(k, load, view) {
     if (this.stop) this.stop();
     if (this.ctl) this.ctl.abort();
     this.ctl = new AbortController();
@@ -4382,14 +4558,210 @@ const Lang = {
     GAME[k]((type, f, o) =>
       window.addEventListener(type, f, { ...(typeof o === 'object' ? o : { capture: !!o }), signal }),
     );
-    if (load) this.open(load);
+    if (load) this.open(load, view);
+  },
+
+  /* ── перевод начатой партии ── */
+  words: null,
+  kept: { ru: new Map(), en: new Map() }, // исходные строки: при возврате на прежний язык текст остаётся тем же до буквы
+  dict: {},
+  // Словарь в одну сторону: готовые строки, шаблоны с вставками и слова при числах
+  side(to) {
+    if (this.dict[to]) return this.dict[to];
+    const ru = to === 'en',
+      { w, t, n } = this.words,
+      exact = new Map(),
+      esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    w.forEach(([r, e]) => {
+      const [a, b] = ru ? [r, e] : [e, r];
+      if (!exact.has(a)) exact.set(a, b);
+    });
+    [...exact].forEach(([a, b]) => {
+      if (!exact.has(a.toLowerCase())) exact.set(a.toLowerCase(), b.toLowerCase());
+    });
+    const forms = t.map(([r, e, map]) => {
+      const at = map || r.slice(1).map((_, i) => i);
+      const [from, into] = ru ? [r, e] : [e, r],
+        slot = ru ? at : at.map((_, i) => at.indexOf(i));
+      return {
+        into,
+        slot, // slot[i]: куда в переводе встаёт вставка номер i
+        key: from.reduce((a, x) => (x.length > a.length ? x : a), ''),
+        size: from.join('').length,
+        re: new RegExp(`^${from.map(esc).join('(.*?)')}$`, 's'),
+      };
+    });
+    forms.sort((a, b) => b.size - a.size);
+    const many = new Map();
+    n.forEach((x) => {
+      const [a, b] = ru ? x : [x[1], x[0]];
+      a.forEach((f) => many.has(f) || many.set(f, b));
+    });
+    return (this.dict[to] = { exact, forms, many, seen: new Map(), own: new Map() });
+  },
+  // Переводит строку. rest: сколько букв осталось без перевода
+  tr(text, to) {
+    const D = this.side(to),
+      L = to === 'en' ? /[А-Яа-яЁё«»]/g : /[A-Za-z“”]/g,
+      num = (x) => (to === 'en' ? x.replace(/(\d)\u00a0(?=\d)/g, '$1,') : x.replace(/(\d),(?=\d{3})/g, '$1\u00a0')),
+      form = (v, f) => {
+        const x = Math.abs(v) % 100,
+          y = x % 10;
+        return to === 'en' ? f[v === 1 ? 0 : 1] : f[x > 10 && x < 20 ? 2 : y === 1 ? 0 : y > 1 && y < 5 ? 1 : 2];
+      };
+    const go = (t, deep) => {
+      if (!t.match(L)) return { t: num(t), rest: 0 };
+      if (this.kept[to].has(t)) return { t: this.kept[to].get(t), rest: 0 };
+      if (D.own.has(t)) return { t: D.own.get(t), rest: 0 };
+      if (D.exact.has(t)) return { t: D.exact.get(t), rest: 0 };
+      if (D.seen.has(t)) return D.seen.get(t);
+      let best = { t, rest: t.match(L).length };
+      const n = /^(\d+) (.+)$/.exec(t);
+      if (n && D.many.has(n[2])) best = { t: `${n[1]} ${form(+n[1], D.many.get(n[2]))}`, rest: 0 };
+      if (deep < 12 && best.rest)
+        for (const f of D.forms) {
+          if (!t.includes(f.key)) continue;
+          const m = f.re.exec(t);
+          if (!m) continue;
+          let rest = 0;
+          const put = [];
+          m.slice(1).forEach((x, i, all) => {
+            const v =
+              i && D.many.has(x) && /^\d+$/.test(all[i - 1])
+                ? { t: form(+all[i - 1], D.many.get(x)), rest: 0 }
+                : go(x, deep + 1);
+            rest += v.rest;
+            put[f.slot[i]] = v.t;
+          });
+          if (rest < best.rest) best = { t: f.into.map((q, i) => q + (put[i] || '')).join(''), rest };
+          if (!rest) break;
+        }
+      if (best.rest && /^[«“].*[»”]$/.test(t)) {
+        const v = go(t.slice(1, -1), deep + 1);
+        if (v.rest < best.rest) best = { t: to === 'en' ? `“${v.t}”` : `«${v.t}»`, rest: v.rest };
+      }
+      // имя и фамилия
+      const gap = t.indexOf(' ');
+      if (best.rest && gap > 0 && t.length < 44) {
+        const [a, b] = [t.slice(0, gap), t.slice(gap + 1)].map((x) => D.own.get(x) || D.exact.get(x));
+        if (a && b) best = { t: `${a} ${b}`, rest: 0 };
+      }
+      if (best.rest && t.endsWith('.')) {
+        const v = go(t.slice(0, -1), deep + 1);
+        if (v.rest < best.rest) best = { t: v.t + '.', rest: v.rest };
+      }
+      // перечисление и несколько фраз подряд
+      if (best.rest && deep < 12)
+        for (const cut of ['. ', ', ']) {
+          for (let i = t.lastIndexOf(cut); i > 0 && best.rest; i = t.lastIndexOf(cut, i - 1)) {
+            const at = i + (cut === '. ' ? 1 : 0),
+              a = go(t.slice(0, at), deep + 1);
+            if (a.rest) continue;
+            const b = go(t.slice(i + 2), deep + 1);
+            if (b.rest < best.rest) best = { t: a.t + (cut === '. ' ? ' ' : cut) + b.t, rest: b.rest };
+          }
+        }
+      D.seen.set(t, best);
+      return best;
+    };
+    // запись из старой версии, которой нет в словаре, лучше оставить целой, чем перевести наполовину
+    const v = go(text, 0);
+    return v.rest && text.length > 44 ? text : v.t;
+  },
+  // Кириллица латиницей: для имён, которые игрок придумал сам
+  latin(t) {
+    const m = {
+      а: 'a',
+      б: 'b',
+      в: 'v',
+      г: 'g',
+      д: 'd',
+      е: 'e',
+      ё: 'yo',
+      ж: 'zh',
+      з: 'z',
+      и: 'i',
+      й: 'y',
+      к: 'k',
+      л: 'l',
+      м: 'm',
+      н: 'n',
+      о: 'o',
+      п: 'p',
+      р: 'r',
+      с: 's',
+      т: 't',
+      у: 'u',
+      ф: 'f',
+      х: 'kh',
+      ц: 'ts',
+      ч: 'ch',
+      ш: 'sh',
+      щ: 'sch',
+      ъ: '',
+      ы: 'y',
+      ь: '',
+      э: 'e',
+      ю: 'yu',
+      я: 'ya',
+    };
+    return t.replace(/[а-яё]/gi, (c) => {
+      const x = m[c.toLowerCase()];
+      return c === c.toLowerCase() ? x : x.charAt(0).toUpperCase() + x.slice(1);
+    });
+  },
+  // Сохранение, переписанное на другой язык. Правила и числа не меняются
+  turn(text, to) {
+    const j = typeof text === 'string' ? JSON.parse(text) : text,
+      S = j && j.state,
+      from = this.of(j);
+    if (!S || from === to || !GAME[to]) return text;
+    const D = this.side(to),
+      list = (v) => (Array.isArray(v) ? v : Object.values(v || {})).filter(Boolean),
+      fix = (o, ...keys) =>
+        keys.forEach((k) => {
+          if (!o || typeof o[k] !== 'string' || !o[k]) return;
+          const was = o[k];
+          o[k] = this.tr(was, to);
+          if (o[k] !== was) this.kept[from].set(o[k], was);
+        });
+    D.own.clear();
+    D.seen.clear();
+    // Имена, которых нет в словаре, игрок написал сам
+    const men = [...list(S.fam), ...list(S.foes), ...list(S.cand), ...list(S.who), S.cons && S.cons.me, S.you].filter(
+      Boolean,
+    );
+    if (to === 'en')
+      men.forEach((m) => {
+        const [a, ...b] = String(m.name || '').split(' ');
+        [a, b.join(' '), m.nick, m.first, m.last].forEach((x) => {
+          if (x && !D.exact.has(x) && !this.kept[to].has(x) && /[А-Яа-яЁё]/.test(x)) D.own.set(x, this.latin(x));
+        });
+      });
+    men.forEach((m) => fix(m, 'name', 'nick', 'first', 'last'));
+    [...list(S.fam), ...list(S.foes), ...list(S.cand), ...list(S.fallen)].forEach((m) =>
+      list(m.hist).forEach((h) => fix(h, 't')),
+    );
+    list(S.fallen).forEach((m) => fix(m, 'name', 'why'));
+    list(S.log).forEach((x) => fix(x, 'k', 't'));
+    list(S.deeds).forEach((x) => fix(x, 't'));
+    list(S.news).forEach((x) => fix(x, 'h', 't', 'pen'));
+    if (S.over) fix(S.over, 'title', 'text');
+    list(S.read).forEach((x, i) => {
+      const o = { x };
+      fix(o, 'x');
+      S.read[i] = o.x;
+    });
+    j.lang = to;
+    return JSON.stringify(j);
   },
 };
+Lang.words = {"w":[["Нью-Йорк","New York"],["в Нью-Йорке","in New York"],["Капитан О’Хара","Captain O’Hara"],["Флорида","Florida"],["во Флориде","in Florida"],["Шериф Пруитт","Sheriff Pruitt"],["Куба","Cuba"],["на Кубе","in Cuba"],["Полковник Вальдес","Colonel Valdés"],["Росато","Rosato"],["Морено","Moreno"],["Альмейда","Almeida"],["Скальфаро","Scalfaro"],["Трамонти","Tramonti"],["Дамиани","Damiani"],["Сальвиати","Salviati"],["Буонфорте","Buonforte"],["Тортора","Tortora"],["Маласпина","Malaspina"],["Ферранте","Ferrante"],["Дельгадо","Delgado"],["Сантойо","Santoyo"],["Аркурио","Arcurio"],["Каподанно","Capodanno"],["Монтесанто","Montesanto"],["Кармине","Carmine"],["Рамон","Ramón"],["Хорхе","Jorge"],["Дженнаро","Gennaro"],["Ансельмо","Anselmo"],["Умберто","Umberto"],["Леандро","Leandro"],["Гаэтано","Gaetano"],["Эваристо","Evaristo"],["Казимиро","Casimiro"],["Ипполито","Ippolito"],["Вирджилио","Virgilio"],["Микеле","Michele"],["Риккардо","Riccardo"],["Антонио","Antonio"],["Джованни","Giovanni"],["Франческо","Francesco"],["Эдоардо","Edoardo"],["Массимо","Massimo"],["Серджо","Sergio"],["Алессандро","Alessandro"],["Густаво","Gustavo"],["Рокко","Rocco"],["Марчелло","Marcello"],["Федерико","Federico"],["Аурелио","Aurelio"],["Данте","Dante"],["Леопольдо","Leopoldo"],["Ромоло","Romolo"],["Винченцо","Vincenzo"],["Бенедетто","Benedetto"],["Амедео","Amedeo"],["Маэстро","The Maestro"],["Профессор","The Professor"],["Священник","The Priest"],["Бархат","Velvet"],["Лис","The Fox"],["Седой","Whitey"],["Адвокат","Counselor"],["Нотариус","The Notary"],["Архитектор","The Architect"],["Полночь","Midnight"],["Граф","The Count"],["Сова","The Owl"],["Джентльмен","The Gentleman"],["Дипломат","The Diplomat"],["Барон","The Baron"],["Философ","The Philosopher"],["Хозяин","The Boss"],["Сигара","Cigars"],["Винодел","The Winemaker"],["Старый Кот","Tomcat"],["Тишина","Hush"],["Кардинал","The Cardinal"],["Шахматист","Checkmate"],["Швейцарец","The Swiss"],["Раньери","Ranieri"],["Монтальдо","Montaldo"],["Беллармино","Bellarmino"],["Фонтанари","Fontanari"],["Кавалли","Cavalli"],["Сантини","Santini"],["Висконти","Visconti"],["Строцци","Strozzi"],["Бенедетти","Benedetti"],["Аламанни","Alamanni"],["Торричелли","Torricelli"],["Валентини","Valentini"],["Пеллегрини","Pellegrini"],["Орсини","Orsini"],["Ломбарди","Lombardi"],["Гримальди","Grimaldi"],["Фаринелли","Farinelli"],["Кавальканти","Cavalcanti"],["Моравиа","Moravia"],["Дзанетти","Zanetti"],["Ничья","Unclaimed"],["Бордели","Brothels"],["Бордель","Brothel"],["клиенты болтают лишнее: сведения о врагах вдвое дешевле, покушения сильнее на 25%","clients talk too much: information on enemies costs half as much, and hits are 25% stronger"],["Кабаре","Cabarets"],["свои вышибалы: охранник стоит $125 в неделю вместо $180","your own bouncers: a guard costs $125 a week instead of $180"],["Ювелирные лавки","Jewelry stores"],["Ювелирная лавка","Jewelry store"],["деньги легко прятать в камнях: на отмывке теряется 5% вместо 15%","money hides well in stones: laundering costs 5% instead of 15%"],["Стройки","Construction"],["Стройка","Construction site"],["свои рабочие: взорванные точки чинятся вдвое быстрее","your own workers: bombed businesses are repaired twice as fast"],["Авторазборки","Chop shops"],["Авторазборка","Chop shop"],["машины без номеров: после нападений розыск растёт вдвое меньше","cars without plates: attacks raise your heat half as much"],["Склады оружия","Arms depots"],["Склад оружия","Arms depot"],["лучшее оружие: сила в любом нападении выше на 25%","better weapons: every attack is 25% stronger"],["Склады взрывчатки","Explosives"],["Склад взрывчатки","Explosives depot"],["динамита хватает: взорвать точку проще на 15%, и стоит это на 35% дешевле","plenty of dynamite: bombing a business is 15% easier and costs 35% less"],["Казино","Casinos"],["лишние деньги можно «выиграть»: отмывается ещё $4 000 в неделю","spare cash can always be “won”: another $4,000 is laundered every week"],["Лаборатории","Drug labs"],["Лаборатория","Drug lab"],["это самая прибыльная сеть, но и полицию она злит сильнее всех","the most profitable network of all, and the one the police hate most"],["Рестораны и банки","Restaurants and banks"],["Банк","Bank"],["Цитадель","Compound"],["Ресторан","Restaurant"],["Красный фонарь","Red Lantern"],["Сладкая жизнь","Dolce Vita"],["Свалка «Санико»","Sanico Dump"],["Ресторан Луиджи","Luigi’s Restaurant"],["Цех «Санико»","Sanico Labs"],["Стройка «АБФ»","ABF Builders"],["Камни Уинтера","Winter & Sons"],["Склад Бассо","Basso Storage"],["Клуб «Фортуна»","Fortuna Club"],["Ревю «Мираж»","Mirage Club"],["Лавка Бертолли","Bertolli Jewelers"],["Лавка Лански","Lansky Jewelers"],["Казино «Джерси»","Jersey Casino"],["Банк «Мерит»","Merit Bank"],["Завод Бассо","Basso Arms Plant"],["Варьете «Люкс»","Lux Lounge"],["Аптека «Санико»","Sanico Drugs"],["Стройка «С и Л»","S&L Builders"],["Карьер Дюка","Duke’s Quarry"],["Гараж Текса","Tex’s Garage"],["Казино «Гавана»","Havana Casino"],["Золотое сердце","Heart of Gold"],["Карьер Баттальи","Battaglia Quarry"],["Банк Кубы","Bank of Cuba"],["Завод Баттальи","Battaglia Plant"],["Пресс «Глобал»","Global Salvage"],["Синий попугай","Blue Parrot"],["Эвакуатор «Глобал»","Global Towing"],["Стройка «Колон»","Colón Builders"],["Форт Бассо","Fort Basso"],["Белая лилия","White Lily"],["Шёлковая роза","Silk Rose"],["Ночная бабочка","Painted Lady"],["Алый бархат","Red Velvet"],["Полная луна","Full Moon"],["Чёрная орхидея","Black Orchid"],["Поздний гость","After Hours"],["Золотая клетка","Golden Cage"],["Тихая гавань","Safe Harbor"],["Дикая вишня","Wild Cherry"],["Лунный сад","Moonlit Garden"],["Кабаре «Лотос»","Lotus Cabaret"],["Ревю «Парадиз»","Club Paradise"],["Варьете «Астра»","Astra Room"],["Кабаре «Пантера»","Panther Room"],["Ревю «Комета»","Comet Club"],["Кабаре «Сирена»","Siren Lounge"],["Варьете «Рубин»","Ruby Room"],["Ревю «Бродвей»","Broadway Revue"],["Кабаре «Жемчуг»","Pearl Lounge"],["Варьете «Павлин»","Peacock Room"],["Кабаре «Тропики»","Club Tropics"],["Ревю «Орхидея»","Orchid Lounge"],["Салон «Карат»","Carat Jewelers"],["Лавка Фишера","Fisher Jewelers"],["Салон «Сапфир»","Sapphire & Co"],["Камни Голдмана","Goldman & Sons"],["Лавка Вайса","Weiss Jewelers"],["Салон «Диадема»","Tiara Jewelers"],["Лавка Рубена","Ruben Jewelers"],["Салон «Корона»","Crown Jewelers"],["Камни Левина","Levin Diamonds"],["Салон «Опал»","Opal Jewelers"],["Лавка Штерна","Stern Jewelers"],["Стройка «Атлант»","Atlas Towers"],["Стройка «Маяк»","Beacon Heights"],["Стройка «Гранит»","Granite Court"],["Стройка «Титан»","Titan Towers"],["Стройка «Арка»","Arch Street Site"],["Стройка «Феникс»","Phoenix Arms"],["Стройка «Хадсон»","Hudson Heights"],["Стройка «Пирс»","Pier Street Site"],["Стройка Дугана","Dugan & Sons"],["Стройка Маккея","McKay Builders"],["Стройка Нолана","Nolan Brothers"],["Гараж Мака","Mack’s Garage"],["Гараж Дэнни","Danny’s Garage"],["Пресс «Дельта»","Delta Salvage"],["Гараж Рико","Rico’s Garage"],["Гараж «Поршень»","Piston Garage"],["Автодвор Пита","Pete’s Auto Yard"],["Пресс «Молот»","Hammer Salvage"],["Гараж Салли","Sally’s Garage"],["Автодвор «Руль»","Big Wheel Autos"],["Гараж «Кардан»","Crankshaft Auto"],["Автодвор Хэнка","Hank’s Auto Yard"],["Гараж Чико","Chico’s Garage"],["Склад Миллера","Miller Storage"],["Склад «Кобра»","Cobra Depot"],["Ангар Симмонса","Simmons Hangar"],["Склад Рамиреса","Ramirez Storage"],["Ангар «Норд»","North Hangar"],["Склад Доусона","Dawson Storage"],["Ангар «Сокол»","Falcon Hangar"],["Склад «Затвор»","Trigger Depot"],["Склад «Пирс 40»","Pier 40 Storage"],["Ангар «Дельта»","Delta Hangar"],["Склад Хогана","Hogan Storage"],["Ангар Перкинса","Perkins Hangar"],["Склад «Калибр»","Caliber Depot"],["Завод «Гром»","Thunder Works"],["Карьер Портера","Porter’s Quarry"],["Карьер «Скала»","Cliff Quarry"],["Рудник Хейза","Hayes Mine"],["Завод «Вулкан»","Vulcan Works"],["Карьер «Кремень»","Flint Quarry"],["Рудник «Эхо»","Echo Mine"],["Карьер Норриса","Norris Quarry"],["Завод «Порох»","Powder Works"],["Рудник «Глубина»","Deep Mine"],["Завод Хаббарда","Hubbard Works"],["Рудник Кейна","Kane Mine"],["Клуб «Туз»","Ace Club"],["Казино «Рояль»","Royal Casino"],["Клуб «Семёрка»","Lucky Seven Club"],["Казино «Плаза»","Plaza Casino"],["Клуб «Джокер»","Joker Club"],["Казино «Оазис»","Oasis Casino"],["Клуб «Рулетка»","Roulette Club"],["Казино «Палас»","Palace Casino"],["Клуб «Козырь»","High Card Club"],["Казино «Риальто»","Rialto Casino"],["Клуб «Блеф»","Bluff Club"],["Цех «Медея»","Medea Labs"],["Аптека Грина","Green’s Drugs"],["Цех «Фарма»","Pharma Labs"],["Аптека «Гигея»","Hygeia Drugs"],["Цех «Нова»","Nova Labs"],["Аптека Дойла","Doyle’s Drugs"],["Цех «Реактив»","Reagent Supply"],["Аптека «Линда»","Linda’s Drugs"],["Цех «Кристалл»","Crystal Labs"],["Аптека Стоуна","Stone’s Drugs"],["Цех «Альфа»","Alpha Labs"],["Свалка Мёрфи","Murphy’s Dump"],["Аптека Клейна","Klein’s Drugs"],["Банк «Атлантик»","Atlantic Bank"],["Банк «Меркурий»","Mercury Bank"],["Банк «Юнион»","Union Bank"],["Банк «Карибы»","Caribbean Bank"],["Банк «Империал»","Imperial Bank"],["Банк «Доверие»","Mutual Trust"],["Банк «Капитал»","Capital Bank"],["Банк Ротмана","Rothman Bank"],["Банк Уэллса","Wells Bank"],["Нужен поджигатель.","You need an arsonist."],["Нужен громила.","You need an enforcer."],["Нужен подрывник.","You need a bomber."],["Нужен связист.","You need a wireman."],["Нужен врач.","You need a doctor."],["Нужен медвежатник.","You need a safecracker."],["Поджигатель","Arsonist"],["поджигателя","an arsonist"],["При захвате и штурме охрана защищает вдвое слабее.","In takeovers and assaults, guards defend half as well."],["Громила","Enforcer"],["громилы","an enforcer"],["При захвате точки и штурме цитадели его сила выше на 25%.","25% stronger when taking over a business or storming a compound."],["Подрывник","Bomber"],["подрывника","a bomber"],["При взрыве его сила выше на 50%. При захвате и штурме стены защищают вдвое слабее.","50% stronger when bombing. In takeovers and assaults, walls protect half as well."],["Связист","Wireman"],["связиста","a wireman"],["При захвате бойцы врага не защищают точку. На цитадель не действует.","In a takeover, the enemy’s men do not defend the business. Has no effect on a compound."],["Врач","Doctor"],["врача","a doctor"],["Бойцов в его отряде ранят вдвое реже. Пока он здоров, все раненые семьи лечатся на неделю быстрее.","Men in his crew are wounded half as often. While he is healthy, all the family’s wounded recover a week sooner."],["Медвежатник","Safecracker"],["медвежатника","a safecracker"],["При удачном захвате выносит из сейфа доход точки за 3 недели. При штурме цитадели казна больше в полтора раза.","After a successful takeover he cleans out the safe: 3 weeks of the business’s income. When you storm a compound, the vault is 50% bigger."],["Солдат","Soldier"],["Капо","Capo"],["Младший босс","Underboss"],["Задняя комната ресторана","Back room of the restaurant"],["Дом за рестораном","House behind the restaurant"],["Этаж в гостинице","Hotel floor"],["Загородное поместье","Country estate"],["Спичка","Matches"],["Пепел","Ashes"],["Керосин","Kerosene"],["Звонарь","Bells"],["Кочегар","Furnace"],["Фитиль","Short Fuse"],["Химик","The Chemist"],["Трубочист","Soot"],["Кирпич","Bricks"],["Бульдог","Bulldog"],["Мясник","The Butcher"],["Шкаф","Icebox"],["Докер","The Hook"],["Тихоня","Whisper"],["Кузнец","Horseshoe"],["Могильщик","Digger"],["Сапёр","Tripwire"],["Динамит","Dynamite"],["Часовщик","Tick-Tock"],["Шахтёр","Cave-In"],["Инженер","The Engineer"],["Гром","Thunder"],["Водолаз","Deep Six"],["Тоннель","The Mole"],["Провод","Wires"],["Радист","Sparks"],["Антенна","Rabbit Ears"],["Почтальон","The Mailman"],["Киномеханик","Reels"],["Монтёр","Blackout"],["Диспетчер","Dispatch"],["Шёпот","Gravel"],["Хирург","Sawbones"],["Аптекарь","Pills"],["Ветеринар","Horse Doctor"],["Дантист","Pliers"],["Санитар","Lullaby"],["Студент","College Boy"],["Капеллан","Padre"],["Ланцет","Toe Tag"],["Ключник","Keys"],["Ювелир","Rhinestone"],["Скрипач","The Fiddler"],["Счетовод","Ledger"],["Форточник","Alley Cat"],["Крупье","Blackjack"],["Паровоз","Boxcar"],["Антиквар","Antiques"],["Сальваторе","Salvatore"],["Энцо","Enzo"],["Кармелло","Carmello"],["Нино","Nino"],["Доменико","Domenico"],["Паскуале","Pasquale"],["Джино","Gino"],["Витторио","Vittorio"],["Анджело","Angelo"],["Тото","Toto"],["Лучано","Luciano"],["Чезаре","Cesare"],["Бруно","Bruno"],["Элио","Elio"],["Раффаэле","Raffaele"],["Карло","Carlo"],["Коррадо","Corrado"],["Дарио","Dario"],["Фабио","Fabio"],["Ренцо","Renzo"],["Никола","Nicola"],["Паоло","Paolo"],["Клаудио","Claudio"],["Леонардо","Leonardo"],["Маттео","Matteo"],["Сандро","Sandro"],["Уго","Ugo"],["Тициано","Tiziano"],["Альдо","Aldo"],["Гвидо","Guido"],["Эннио","Ennio"],["Джакомо","Giacomo"],["Оттавио","Ottavio"],["Северино","Severino"],["Леоне","Leone"],["Агостино","Agostino"],["Беппе","Beppe"],["Сильвио","Silvio"],["Фаусто","Fausto"],["Ромео","Romeo"],["Джордано","Giordano"],["Пьетро","Pietro"],["Стефано","Stefano"],["Лоренцо","Lorenzo"],["Филиппо","Filippo"],["Аттилио","Attilio"],["Донато","Donato"],["Козимо","Cosimo"],["Туллио","Tullio"],["Феррара","Ferrara"],["Галло","Gallo"],["Манчини","Mancini"],["Скарпа","Scarpa"],["Риччи","Ricci"],["Паллоне","Pallone"],["Таралло","Tarallo"],["Вентура","Ventura"],["Каррара","Carrara"],["Лонго","Longo"],["Орсо","Orso"],["Спина","Spina"],["Фальконе","Falcone"],["Моретти","Moretti"],["Валенти","Valenti"],["Беллини","Bellini"],["Карузо","Caruso"],["Маркетти","Marchetti"],["Конти","Conti"],["Бьянки","Bianchi"],["Эспозито","Esposito"],["Пальмиери","Palmieri"],["Соррентино","Sorrentino"],["Греко","Greco"],["Вилла","Villa"],["Коста","Costa"],["Марино","Marino"],["Де Лука","De Luca"],["Фонтана","Fontana"],["Гатти","Gatti"],["Серра","Serra"],["Ринальди","Rinaldi"],["Негри","Negri"],["Витале","Vitale"],["Барони","Baroni"],["Ферри","Ferri"],["Мартелли","Martelli"],["Каттанео","Cattaneo"],["Росси","Rossi"],["Монти","Monti"],["Гуэрра","Guerra"],["Сарти","Sarti"],["Баттиста","Battista"],["Пизано","Pisano"],["Амато","Amato"],["Руссо","Russo"],["Ланци","Lanzi"],["Морабито","Morabito"],["Терранова","Terranova"],["Рауль","Raúl"],["Эстебан","Esteban"],["Хулио","Julio"],["Эктор","Héctor"],["Орасио","Horacio"],["Фелипе","Felipe"],["Серхио","Sergio"],["Игнасио","Ignacio"],["Томас","Tomás"],["Армандо","Armando"],["Диего","Diego"],["Марсело","Marcelo"],["Альваро","Álvaro"],["Хоакин","Joaquín"],["Бенито","Benito"],["Кордеро","Cordero"],["Вега","Vega"],["Саласар","Salazar"],["Ибарра","Ibarra"],["Монтеро","Montero"],["Кинтана","Quintana"],["Рохас","Rojas"],["Пардо","Pardo"],["Луго","Lugo"],["Эррера","Herrera"],["Бустос","Bustos"],["Наварро","Navarro"],["Агирре","Aguirre"],["Солер","Soler"],["Молина","Molina"],["Кастельянос","Castellanos"],["Аурелио Бенедетти","Aurelio Benedetti"],["Фабрицио Монтальто","Fabrizio Montalto"],["Рокко Санторо","Rocco Santoro"],["Старик","The Old Man"],["Луиджи","Luigi"],["Ночует в комнате над складом красок. Хватит одной искры.","He sleeps in a room above a paint store. One spark is enough."],["Прячется на деревянной яхте у дальнего причала. Яхта сгорит за десять минут.","He’s hiding on a wooden yacht at the far pier. It would burn in ten minutes."],["Носит под рубашкой бронежилет и не боится пуль. Придётся действовать руками.","He wears a bulletproof vest under his shirt, so guns don’t scare him. It has to be done by hand."],["Каждый четверг ходит в парную, без оружия и без охраны. Там с ним справится сильный человек.","Every Thursday he goes to the steam baths, with no gun and no guards. A strong man could handle him there."],["Ездит только в бронированном автомобиле. Пули его не берут, взрывчатка возьмёт.","He only travels in an armored car. Bullets won’t get through it. A bomb will."],["Живёт за толстыми стенами и наружу не выходит. Стену придётся взорвать.","He lives behind thick walls and never goes out. Somebody has to blow a hole in the wall."],["Выходит из дома только после звонка жены. Звонок можно подделать.","He leaves the house only when his wife calls. A call can be faked."],["При первом шуме вызывает охрану по телефону. Без связи он останется один.","At the first noise he phones his guards. Cut the line, and he’s on his own."],["Лечится в частной клинике под чужой фамилией. Пройти туда может только врач.","He’s in a private clinic under a false name. Only a doctor can get in."],["Каждый вечер принимает сердечные капли, которые готовит приходящий доктор. Доктора можно подменить.","Every evening a visiting doctor gives him his heart drops. The doctor can be replaced."],["На ночь запирается в комнате со стальной дверью. Кто-то должен вскрыть замок.","At night he locks himself in a room with a steel door. Somebody has to open that lock."],["Хранит в банковской ячейке письма, которыми очень дорожит. Если их выкрасть, он придёт за ними один.","He keeps some letters that are dear to him in a safe-deposit box. If they go missing, he’ll come for them alone."],["Патрик Гэлвин","Patrick Galvin"],["Комиссар полиции","Police Commissioner"],["Эмилио Вальехо","Emilio Vallejo"],["Главврач больницы","Hospital Director"],["Уолтер Кейн","Walter Kane"],["Окружной прокурор","District Attorney"],["Теодор Блэкуэлл","Theodore Blackwell"],["Судья","Judge"],["Марио Торрес","Mario Torres"],["Начальник порта","Port Director"],["Брендан Дойл","Brendan Doyle"],["Начальник пожарной охраны","Fire Chief"],["Гарольд Пим","Harold Pym"],["Редактор «Вечернего вестника»","Editor of the Evening Herald"],["Джо Маккейб","Joe McCabe"],["Глава профсоюза строителей","Head of the Builders’ Union"],["Первая","The first"],["Можно пригласить консильери и переехать в дом за рестораном.","You can invite a consigliere and move to the house behind the restaurant."],["Вторая","The second"],["Можно назначить младшего босса и снять этаж в гостинице.","You can name an underboss and take a floor in the hotel."],["Третья","The third"],["Можно купить загородное поместье.","You can buy the country estate."],["Четвёртая","The fourth"],["Начальники полиции на содержании берут вдвое меньше.","Police chiefs on your payroll charge half as much."],["Мы потеряли четвёртую корону. Начальники полиции снова берут полную цену.","We’ve lost our fourth crown. The police chiefs want full price again."],["Пятая","The fifth"],["Все ваши бизнесы приносят на 10% больше.","All your businesses bring in 10% more."],["Мы потеряли пятую корону. Бизнесы снова приносят как раньше.","We’ve lost our fifth crown. Our businesses are back to their usual income."],["Хозяйка уехала к сестре","Madam Has Gone to Her Sister’s"],["Гости вышли через окна","Guests Left by the Windows"],["Новая программа","New Program"],["Представление прервано","Performance Interrupted"],["Витрина опустела на час","Window Empty for an Hour"],["Бриллианты на мостовой","Diamonds on the Pavement"],["Прораб не вышел на работу","Foreman Did Not Come to Work"],["Построили и разобрали","Built Up and Taken Down"],["Гараж сменил владельца","Garage Changes Hands"],["Грохот в гараже","A Bang at the Garage"],["Сторож слушал радио","Watchman Was Listening to the Radio"],["Пожар с фейерверком","Fire With Fireworks"],["Здесь больше не курят","No More Smoking Here"],["Взрыв, которого ждали","A Long-Awaited Explosion"],["Крупье прежние, хозяин новый","Same Croupiers, New Owner"],["Рулетка остановилась","The Wheel Has Stopped"],["Загадочное предприятие","A Mysterious Enterprise"],["Странный дым над городом","Strange Smoke Over the City"],["Новый человек за кассой","New Man at the Register"],["Касса временно закрыта","Register Temporarily Closed"],["Гроза без туч","Thunder Without Clouds"],["Ночью в большом доме за городом обвалилась стена. От помощи пожарных хозяева отказались, не открывая ворот.","A wall collapsed last night at a large house outside the city. The owners declined the firemen’s help without opening the gates."],["Швейцар узнал новость последним","Doorman Is Last to Know"],["Артистки довольны","Performers Are Pleased"],["Весы проверены","Scales Checked"],["Бетон привезли ночью","Concrete Delivered at Night"],["Ремонт быстро и без вопросов","Fast Repairs, No Questions"],["Швейные машины уехали","The Sewing Machines Have Left"],["Соседи перешли на шёпот","Neighbors Switch to Whispering"],["Полоса везения","A Lucky Streak"],["Посторонним вход воспрещён","No Trespassing"],["Без очереди","No Waiting in Line"],["Весь квартал крепко спал","The Whole Block Slept Soundly"],["Разбитая витрина","A Broken Window"],["Кто стрелял, неизвестно","Shooters Unknown"],["Шумная ночь","A Noisy Night"],["Белые лилии закончились","Out of White Lilies"],["Вчера застрелен мужчина в дорогом пальто. К вечеру в цветочных лавках не осталось ни одной лилии.","A man in an expensive coat was shot dead yesterday. By evening there was not a lily left in the flower shops."],["Недобритый клиент","A Customer Half Shaved"],["В парикмахерской убит посетитель. Мастер запомнил только шляпу стрелявшего.","A customer was killed in a barbershop. All the barber remembers is the gunman’s hat."],["Неоплаченный счёт","An Unpaid Bill"],["В ресторане у набережной убит гость, сидевший за столиком у окна. Десерт подали уже полиции.","A guest was killed at a window table in a waterfront restaurant. Dessert was served to the police."],["Сорок автомобилей у собора","Forty Cars at the Cathedral"],["На отпевание приехало больше народу, чем на свадьбу мэра. Фамилию покойного священнику сообщили шёпотом.","More people came to the funeral than to the mayor’s wedding. The priest was told the dead man’s name in a whisper."],["Стрельба у газетного киоска","Shooting at a Newsstand"],["Прохожий ранен и доставлен в больницу. Продавец не пострадал, но весь утренний тираж в дырках.","A passerby was wounded and taken to the hospital. The newsman was unhurt, but the whole morning edition is full of holes."],["Чистил пистолет","Cleaning His Gun"],["Так мужчина с двумя пулевыми ранами объяснил врачам, что с ним случилось. Пистолета при нём не нашли.","That is how a man with two bullet wounds explained to the doctors what had happened. No gun was found on him."],["Упал с лестницы","Fell Down the Stairs"],["В больницу привезли мужчину с огнестрельной раной. Он настаивает на лестнице. Лестницу ищут.","A man was brought to the hospital with a gunshot wound. He insists it was the stairs. The police are looking for the stairs."],["Выстрелы на Девятой улице","Shots on Ninth Street"],["Стреляли из проезжавшей машины. Раненый поблагодарил полицию и попросил её уйти.","They were fired from a passing car. The wounded man thanked the police and asked them to leave."],["Погиб почтовый ящик","Mailbox Killed"],["Двое мужчин поссорились на перекрёстке и открыли стрельбу. Оба ушли целыми, ящик починить не удастся.","Two men quarreled on a street corner and opened fire. Both walked away unhurt. The mailbox cannot be repaired."],["Осечка у цветочной лавки","Misses at the Flower Shop"],["По витрине выпустили шесть пуль. Пострадали только гвоздики.","Six bullets were fired at the window. Only the carnations suffered."],["Плохой стрелок","A Poor Shot"],["Ночью кто-то разрядил пистолет в фонарный столб. Столб устоял, прохожий убежал.","Last night someone emptied a pistol into a lamppost. The lamppost held, the passerby ran."],["Дождь третьи сутки","Third Day of Rain"],["Водостоки забиты, такси не поймать. Больше всех довольны продавцы зонтов.","The drains are backed up and there is not a cab to be had. Umbrella sellers are the happiest men in town."],["Мэр обещает порядок","Mayor Promises Order"],["Речь длилась сорок минут. Порядок продержался чуть меньше.","The speech lasted forty minutes. The order lasted slightly less."],["Сюрприз на ипподроме","Surprise at the Racetrack"],["Фаворит пришёл последним. Букмекеры почему-то не удивились.","The favorite came in last. For some reason the bookies were not surprised."],["Мост закрыли на ремонт","Bridge Closed for Repairs"],["Водителям советуют объезд, пешеходам терпение.","Drivers are advised to take a detour. Pedestrians are advised to be patient."],["Пропал кассир","Cashier Missing"],["Вместе с кассиром пропала касса. Ищут обоих, но кассу усерднее.","The cash is missing with him. The police are looking for both, but harder for the cash."],["Оперный сезон открыт","Opera Season Opens"],["В первом ряду сидели люди, которые попросили не печатать их фамилии.","In the front row sat people who asked us not to print their names."],["Туман в порту","Fog at the Port"],["Два корабля разошлись чудом. Один груз не могут найти до сих пор.","Two ships missed each other by a miracle. One of the cargoes still has not turned up."],["Конкурс пирогов","Pie Contest"],["Победила вдова пекаря. Судьи просили добавки и второй тур.","The baker’s widow won. The judges asked for seconds and a second round."],["Кот задержал поезд","Cat Delays Train"],["Он спал на рельсах сорок минут. Машинист ждал, пассажиры болели за кота.","It slept on the rails for forty minutes. The engineer waited, and the passengers cheered for the cat."],["Часы на ратуше отстают","City Hall Clock Is Slow"],["На семь минут, уже второй год. Горожане привыкли и всюду опаздывают вместе.","By seven minutes, for the second year now. People have gotten used to it and are late everywhere together."],["Кража в музее","Theft at the Museum"],["Унесли раму, картину оставили. Критики сочли это отзывом.","The frame was taken and the painting left. Critics are calling it a review."],["Лифт застрял с судьёй","Elevator Sticks With Judge Inside"],["Два часа в кабине с ним провёл мелкий воришка. Вышли друзьями.","A petty thief spent two hours in it with him. They came out friends."],["Городской бюджет не сошёлся","City Budget Does Not Balance"],["Не хватает ровно столько же, сколько в прошлом году. Казначей называет это стабильностью.","Exactly as much is missing as last year. The treasurer calls it stability."],["Новый трамвай","New Streetcar"],["Он тише старого, поэтому его никто не слышит. Просим смотреть по сторонам.","It is quieter than the old one, so nobody hears it coming. Please look both ways."],["Рекорд рыбака","Fisherman’s Record"],["Рыба была такой большой, что не попала на снимок. Рыбак просит верить на слово.","The fish was too big to fit in the photograph. The fisherman asks us to take his word for it."],["Полицейский бал","The Policemen’s Ball"],["Танцевали до утра. В городе за это время не поймали никого.","They danced until morning. Nobody in the city was caught the whole time."],["Памятнику вернули шляпу","Statue Gets Its Hat Back"],["Третий раз за год. Кто её снимает, полиция не знает, но размер совпадает с размером головы мэра.","For the third time this year. The police don’t know who takes it, but it is the same size as the mayor’s head."],["Забастовка дворников","Street Sweepers Strike"],["Она длилась полдня. К обеду стало ясно, кто в городе главный.","It lasted half a day. By lunchtime it was clear who runs this city."],["Лекция о честности","A Lecture on Honesty"],["Собрала полный зал. После лекции у лектора не нашлось кошелька.","It filled the hall. Afterwards the lecturer could not find his wallet."],["Свадьба на пароме","Wedding on a Ferry"],["Паром отошёл раньше времени и увёз невесту без жениха. Венчание перенесли на обратный рейс.","The ferry left early and took the bride without the groom. The ceremony has been moved to the return trip."],["Жара в театре","Heat at the Theater"],["На третьем акте Гамлет попросил воды. Ему аплодировали стоя.","In the third act Hamlet asked for a glass of water. He got a standing ovation."],["Библиотеке вернули книгу","Library Gets Its Book Back"],["Её взяли сорок лет назад. Штраф решили не считать, чтобы не пугать читателя.","It was borrowed forty years ago. The fine was not worked out, so as not to frighten the reader."],["Попугай даёт показания","Parrot Gives Evidence"],["Птица повторяет один и тот же адрес. Следователь поехал проверить и вернулся с пиццей.","The bird keeps repeating the same address. A detective went to check and came back with a pizza."],["Самая тихая неделя","The Quietest Week"],["Полиция считает это своей заслугой. Мы не спорим.","The police take the credit. We do not argue."],["Продаётся пальто, почти новое. Две дырки, обе маленькие.","Coat for sale, almost new. Two holes, both small."],["Учу играть на аккордеоне. Соседи согласны на всё.","Accordion lessons. The neighbors will agree to anything."],["Потерян чемодан. Нашедшего просят не открывать, так будет лучше для него.","Suitcase lost. Finder is asked not to open it, for his own good."],["Химчистка «Белый воротник». Выводим любые пятна и не спрашиваем, откуда они.","White Collar Dry Cleaners. We take out any stain and never ask where it came from."],["Ищу партнёра по шахматам. Прежний уехал и не попрощался.","Chess partner wanted. The last one left without saying goodbye."],["Бетон круглые сутки. Доставка ночью за полцены.","Concrete around the clock. Night delivery at half price."],["Продам лодку. Быстрая, тихая, номер закрашен.","Boat for sale. Fast, quiet, number painted over."],["Сдаётся комната с видом на полицейский участок. Для людей с крепкими нервами.","Room for rent with a view of the police station. Suits a tenant with strong nerves."],["Перевожу рояли. Что внутри, не спрашиваю.","Piano movers. We never ask what’s inside."],["Куплю алиби на вечер вторника. Недорого.","Will buy an alibi for Tuesday evening. Must be cheap."],["Парикмахерская «У Сальваторе». Кресла теперь стоят лицом к двери.","Salvatore’s Barbershop. The chairs now face the door."],["Кондитерская ищет ученика. Умение молчать приветствуется.","Pastry shop seeks apprentice. Ability to keep quiet is a plus."],["Отдам в добрые руки сторожевого пса. Боится почтальона.","Watchdog free to a good home. Afraid of the mailman."],["Гадалка на Третьей улице. Полицейским скидка, им нужнее.","Fortune teller on Third Street. Discount for policemen, they need it more."],["Уроки хороших манер для взрослых мужчин. Занятия по одному.","Lessons in good manners for grown men. One at a time."],["Меняю дом у моря на дом подальше от соседей.","Will trade a house by the sea for one farther from the neighbors."],["пробитые стены","breached walls"],["стены цитадели","compound walls"],["стены","walls"],["Подрывник вдвое ослабил стены.","The bomber has cut the walls’ protection in half."],["полиция","police"],["охрана","guards"],["При взрыве охрана защищает вдвое слабее, а бойцы врага не защищают совсем.","Against a bombing, guards defend half as well, and the enemy’s men do not defend at all."],["Поджигатель вдвое ослабил охрану.","The arsonist has cut the guards’ defense in half."],["Из-за связиста бойцы врага не защищают точку.","Because of the wireman, the enemy’s men do not defend the business."],["ваши бойцы","your men"],["бойцы врага","enemy men"],["Место младшего босса свободно","The underboss position is free"],["Присягнул вам в задней комнате ресторана Луиджи.","Swore loyalty to you in the back room of Luigi’s restaurant."],["Семья","Family"],["Война","War"],["Погиб в бою","Killed in action"],["неделю","a week"],["Враги","Enemies"],["Ночной переезд","Moved Out Overnight"],["Умер торговец оливковым маслом","Olive Oil Merchant Dies"],["в своём доме","at his home"],["в гостинице, где жил под чужим именем","at a hotel where he was living under another name"],["Захват","Takeover"],["Подрыв","Bombing"],["Штурм","Assault"],["Успех.","Success."],["Неудача.","Failure."],["Точку охраняла полиция, поэтому розыск вырос сильнее.","The police were guarding the business, so your heat rose more than usual."],["Это была их последняя точка. ","That was their last business. "],["В подвале нашли казну семьи","The family’s vault was in the cellar"],["Деньги семьи достались вам","The family’s money is yours"],[" Это в полтора раза больше благодаря медвежатнику."," That’s 50% more than usual, thanks to the safecracker."],["Двери выбиты, захватить её теперь намного проще.","The doors are blown out, and taking the place over is now much easier."],["Стены теперь ваши.","The walls are yours now."],["Теперь у вас есть своя цитадель. Пока она стоит, потеря всех бизнесов не конец игры. Но враги могут пойти на штурм, если у них есть бизнес в этом городе.","You now have a compound of your own. While it stands, losing all your businesses is not the end of the game. But enemies may storm it if they have a business in this city."],["Охрана отбилась, наши отступили.","The guards fought back, and our men retreated."],["Полиция","Police"],["Условие устранения не выполнено, поэтому он выжил.","He survived because the way to take him out was not followed."],["Он выжил: вы пока не знаете, как его устранить.","He survived: you don’t yet know how to take him out."],["Принят в семью.","Joined the family."],["Праздник до утра","A Party Until Morning"],["В ресторане Луиджи пели так, что подпевала вся улица. Повод гости назвать отказались.","There was such singing at Luigi’s restaurant that the whole street joined in. The guests would not say what the occasion was."],["Получил премию.","Received a bonus."],["Получил неделю отдыха.","Got a week off."],["Работал на полицию","Worked for the police"],["Убран по вашему приказу","Removed on your orders"],["Деньги","Money"],["взят на содержание","is on the payroll"],["больше не получает денег","is no longer paid"],["Новый жилец","A New Tenant"],["Над рестораном Луиджи сняли кабинет. Таблички на двери нет, но посетители уже есть.","An office has been rented above Luigi’s restaurant. There is no nameplate on the door, but there are callers already."],["Тихий ужин","A Quiet Dinner"],["Два очень занятых джентльмена поужинали за одним столом и оба вернулись домой. Гробовщик расстроен.","Two very busy gentlemen dined at one table, and both came home. The undertaker is upset."],["Одна звезда розыска снята.","One wanted star removed."],["Раненых сейчас нет, но доктор запомнил вашу помощь.","Nobody is wounded now, but the doctor will remember your help."],["Две звезды розыска сняты.","Two wanted stars removed."],["В тайнике пусто, отмывать нечего.","The stash is empty, there is nothing to launder."],["Закрыто на проверку","Closed for Inspection"],["Человек с большим сердцем","A Man With a Big Heart"],["Наш корреспондент провёл вечер в ресторане Луиджи и нашёл там доброту, щедрость и отличную пасту.","Our reporter spent an evening at Luigi’s restaurant and found kindness, generosity and excellent pasta."],["О вас хорошо написали. Репутация немного выросла.","You got a good write-up. Your reputation has gone up a little."],["Чиновники","Officials"],["Груз с виски пройдёт через порт без досмотра.","The whiskey will go through the port without inspection."],["Ордер на ваш арест отозван.","The warrant for your arrest has been withdrawn."],["Предал","Betrayed you"],["спокойное","calm"],["настороженное","wary"],["За мир просит в полтора раза больше.","Asks 50% more for peace."],["враждебное","hostile"],["Чаще нападает на вас и за мир просит вдвое больше.","Attacks you more often and asks twice as much for peace."],["мир уже есть","there is already a truce"],["у вас уже мир с двумя семьями","you already have a truce with two families"],["Большой переезд","The Big Move"],["Особняк на холме купили за наличные. Мебели привезли мало, а людей много.","A mansion on the hill was bought for cash. Little furniture was brought in, but a great many people."],["Цитадель пала","The Compound Has Fallen"],["Убит","Killed"],["Точка потеряна","Business Lost"],["захватил","took over"],["взорвал","bombed"],["он в больнице","who is in the hospital"],["его взяла полиция","who was taken by the police"],["он ушёл целым","who got away unhurt"],["Свободных бойцов нет","No free men"],["Официант приносит салфетку, на ней одна строчка: «Тишина выгодна обоим. Шесть недель, если проявите уважение».","A waiter brings a napkin with a single line on it: “Silence is good for us both. Six weeks, if you show respect.”"],["Вернуть салфетку без ответа","Return the napkin without a reply"],["Его лояльность +18","His loyalty +18"],["Попросил прибавки и получил её.","Asked for a raise and got it."],["Отказать","Turn him down"],["Его лояльность −18","His loyalty −18"],["Попросил прибавки и получил отказ.","Asked for a raise and was refused."],["Крыса в семье","A Rat in the Family"],[" или "," or "],["Устранён","Removed"],["комиссара полиции","the police commissioner"],["Выполните его просьбу, и он назовёт крысу и снимет одну звезду розыска","Do him a favor, and he will name the rat and remove one wanted star"],["Пока никого не трогать","Leave them both alone for now"],["Из-за крысы розыск растёт на звезду каждые 4 недели","Because of the rat, your heat rises by a star every 4 weeks"],["Крыса всё ещё в семье.","The rat is still in the family."],["Налоговая у дверей","The Tax Office at the Door"],["Двое в серых плащах просят показать бухгалтерские книги. Третий уже стоит у чёрного хода.","Two men in gray raincoats ask to see the books. A third is already standing at the back door."],["Розыск немного упадёт","Your heat will drop a little"],["начальника порта","the port director"],[" Этого хватит на штраф"," That will be enough for the fine"],["Сжечь книги вместе с кассой","Burn the books along with the cash"],["Книги и часть тайника сгорели в печи.","The books and part of the stash burned in the stove."],["Порвать чек","Tear up the check"],["Донос","Informed On"],["Он останется на свободе","He will stay free"],["Вы откупили его от полиции.","You paid the police to leave him alone."],["Выполните его просьбу, и он отзовёт полицию и снимет одну звезду розыска","Do him a favor, and he will call off the police and remove one wanted star"],["судью","the judge"],["Выполните его просьбу, и он отзовёт полицию и снимет две звезды розыска","Do him a favor, and he will call off the police and remove two wanted stars"],["Вывести его через кухню","Get him out through the kitchen"],["Он останется на свободе, но розыск вырастет на звезду, и придёт ордер на ваш арест","He will stay free, but your heat will rise by a star, and there will be a warrant for your arrest"],["Он останется на свободе, но розыск вырастет на звезду","He will stay free, but your heat will rise by a star"],["Вы спрятали его от полиции.","You hid him from the police."],["Отдать его полиции","Hand him over to the police"],["Он проведёт 3 недели под арестом, его лояльность −10, репутация упадёт","He will spend 3 weeks under arrest, his loyalty −10, your reputation will drop"],["Вдова у чёрного хода","A Widow at the Back Door"],["Женщина в чёрном просит о помощи. Её муж работал у вас водителем и погиб два года назад. Хозяин квартиры выставил её вещи на лестницу.","A woman in black asks for help. Her husband was your driver and died two years ago. The landlord has put her things out on the stairs."],["Репутация вырастет, лояльность всех бойцов +2","Your reputation will rise, every man’s loyalty +2"],["Вы помогли вдове водителя. Об этом узнал весь квартал.","You helped the driver’s widow. The whole neighborhood heard about it."],["Сказать, что вас нет дома","Say you’re not in"],["Репутация немного упадёт","Your reputation will drop a little"],["Вдова ушла ни с чем. Квартал это запомнил.","The widow left with nothing. The neighborhood remembers."],["Ящики без документов","Crates Without Papers"],["Капитан сухогруза предлагает партию виски за полцены. Накладных нет, в порту неспокойно, решать надо сегодня.","The captain of a freighter offers a load of whiskey at half price. There are no invoices, the port is nervous, and it has to be decided today."],["Начальник порта пропустит груз. Вы получите $2 800 грязными","The port director will let the cargo through. You will get $2,800 in dirty money"],["Две попытки из трёх приносят $2 800 грязными. Иначе груз пропадёт, а розыск немного вырастет","Two times out of three this brings $2,800 in dirty money. Otherwise the cargo is lost and your heat rises a little"],["Партия виски","A Load of Whiskey"],["Виски разошёлся за ночь. В тайнике прибавилось $2 800.","The whiskey was gone in a night. The stash is $2,800 bigger."],["На причале ждала таможня. Груз пропал, капитан тоже.","Customs men were waiting on the pier. The cargo is gone, and so is the captain."],["Партия виски продана за $2 800.","The load of whiskey was sold for $2,800."],["Партию виски перехватила таможня.","Customs seized the load of whiskey."],["Выполните его просьбу, и груз точно дойдёт, а часть тайника станет чистой","Do him a favor, and the cargo is sure to arrive, and part of the stash will become clean"],["Отказаться","Pass"],["Ничего не случится","Nothing will happen"],["Партию виски забрал кто-то другой.","Somebody else took the load of whiskey."],["Ордер на ваш арест","A Warrant for Your Arrest"],["Розыск дошёл до предела. Прокурор подписал бумагу, но печать поставят только утром. У вас одна ночь.","Your heat has reached the limit. The district attorney has signed the paper, but it won’t be stamped until morning. You have one night."],["Останется три звезды розыска","Three wanted stars will remain"],["Выполните его просьбу, и он снимет две звезды розыска","Do him a favor, and he will remove two wanted stars"],["окружного прокурора","the district attorney"],["Выполните его просьбу, и он снимет одну звезду розыска","Do him a favor, and he will remove one wanted star"],["Встретить полицию в кабинете","Wait for the police in your office"],["Конец игры","The game will end"],["Арест","Arrest"],["Вас вывели через парадный вход. Фотографы ждали с пяти утра.","You were led out by the front door. The photographers had been waiting since five in the morning."],["Три города ваши","Three Cities Are Yours"],["Три цитадели пали. Когда вы входите в зал, все встают.","Three compounds have fallen. When you walk into a room, everyone stands."],["Две семьи уничтожены, а последний дон признал вашу власть. Семь сетей из девяти работают на вас.","Two families are destroyed, and the last don has accepted your rule. Seven networks out of nine work for you."],["Пустой стол","An Empty Table"],["У вас не осталось ни одного человека. Дверь открыть некому, и гости вошли сами.","You don’t have a single man left. There was nobody to answer the door, and the visitors let themselves in."],["Чужие вывески","Under New Management"],["Последний бизнес потерян. Без денег и крыши над головой семья разошлась за одну ночь.","Your last business is lost. With no money and no roof over its head, the family broke up in a single night."],["Банкротство","Bankruptcy"],["Две недели долгов подряд. Кредиторы пришли раньше полиции.","Two weeks of debt in a row. The creditors came before the police did."],["Личный счёт","Personal Scores"],["Навсегда устранить трёх врагов.","Take out three enemies for good."],["Хозяин рынка","Master of the Market"],["Собрать семь сетей из девяти.","Complete seven networks out of nine."],["Быстрая победа","A Quick Victory"],["Победить за 25 недель.","Win within 25 weeks."],["Точный расчёт","Sound Judgment"],["Провести удачно 80% дел.","Succeed in 80% of your jobs."],["Все живы","Nobody Left Behind"],["Не потерять ни одного бойца.","Do not lose a single man."],["Полный сейф","A Full Safe"],["Накопить $100 000.","Save up $100,000."],["Долг больше $3 000. Если за неделю он не уменьшится, нам конец.","We are more than $3,000 in debt. If it doesn’t come down within a week, we are finished."],["Чистые деньги кончились, жалованье задержали. Лояльность бойцов падает.","The clean money has run out, and wages are late. The men are losing loyalty."],["выписался из больницы","has left the hospital"],["вышел из тюрьмы","is out of jail"],["Арестован","Arrested"],["Бизнесов у нас по-прежнему нет. Держится только цитадель. Захватите любую точку, это бесплатно.","We still have no businesses. Only the compound is holding. Take over any business, it’s free."],["Мы потеряли последний бизнес, но цитадель стоит. Захватите любую точку, это бесплатно. Со следующей недели враги могут пойти на штурм.","We have lost our last business, but the compound stands. Take over any business, it’s free. From next week the enemy may storm us."],["Корона репутации ваша.","A crown of reputation is yours."],["О вас хорошо написали, и репутация выросла.","You got a good write-up, and your reputation has gone up."]],"t":[[["Семья ",""],[""," family"]],[["Цитадель ",""],[""," Compound"]],[["",": у заведения новый владелец. Он просит гостей вытирать ноги и платить вперёд."],["",": the establishment has a new owner. He asks guests to wipe their feet and pay in advance."]],[["",": взрыв прогремел около полуночи. Никто из посетителей не назвал своей фамилии."],["",": the explosion came around midnight. None of the visitors gave their names."]],[["",": афиша прежняя, а в конторе уже другой человек. Артисткам наконец выдали жалованье."],["",": the poster is the same, but there is a different man in the office. The performers have finally been paid."]],[["",": взрыв приняли за финал номера. Аплодировали, пока не упала люстра."],["",": the blast was taken for the finale. The audience applauded until the chandelier fell."]],[["",": утром лавку закрыл один владелец, а днём открыл другой. Цены остались прежними."],["",": one owner locked up in the morning and another opened in the afternoon. The prices have not changed."]],[["",": после взрыва полквартала ползало по лужам с фонарями. Полиция просит вернуть найденное."],["",": after the explosion half the block was crawling through puddles with flashlights. The police ask that all finds be returned."]],[["",": рабочие пришли на смену и познакомились с новым начальником. От прежнего осталась каска."],["",": the men came in for their shift and met their new boss. All that is left of the old one is a hard hat."]],[["",": ночью рухнули леса и целая стена. Подрядчик винит ветер, хотя ветра не было."],["",": the scaffolding and a whole wall came down overnight. The contractor blames the wind, though there was none."]],[["",": мастера уверяют, что всё решилось по обоюдному согласию. Одна из сторон пока в больнице."],["",": the mechanics insist that everything was settled by mutual consent. One of the parties is still in the hospital."]],[["",": взрывом сорвало ворота. Владельцы автомобилей не спешат объявляться."],["",": the blast tore off the gates. The owners of the cars are in no hurry to come forward."]],[["",": за ночь на складе сменили замки и хозяина. Сторож говорит, что передача была очень интересная."],["",": the locks and the owner were both changed overnight. The watchman says it was a very interesting program."]],[["",": горело до утра, и до утра стреляло. Пожарные тушили лёжа."],["",": it burned until morning, and until morning it fired. The firemen worked lying down."]],[["",": новый хозяин первым делом отобрал у сторожей спички. Соседи считают, что давно пора."],["",": the new owner’s first act was to take away the watchmen’s matches. The neighbors say it was high time."]],[["",": соседи три года писали жалобы на этот склад. Теперь жаловаться не на что."],["",": the neighbors had been complaining about this place for three years. Now there is nothing to complain about."]],[["",": игра не прерывалась ни на минуту. Проигравших просят не волноваться, долги перешли вместе со столами."],["",": play did not stop for a minute. Losers are asked not to worry, their debts were passed on with the tables."]],[["",": взрыв прервал игру, когда шарик ещё катился. О том, кто выиграл, спорят до сих пор."],["",": the blast came while the ball was still rolling. They are still arguing about who won."]],[["",": сменился владелец. Что именно здесь производят, не смогли объяснить ни старый, ни новый."],["",": there is a new owner. Neither he nor the old one could explain what exactly is made here."]],[["",": после взрыва голуби в округе сидят на земле и никуда не торопятся."],["",": since the explosion the local pigeons have been sitting on the ground, in no hurry to go anywhere."]],[["",": посетителей просят не беспокоиться. Изменилась только подпись владельца."],["",": customers are asked not to worry. Only the owner’s signature has changed."]],[["",": взрывом выбило двери. Посетителей не принимают до конца ремонта."],["",": the blast knocked the doors out. There will be no service until repairs are finished."]],[["",": заведение перешло в другие руки. Швейцар ещё неделю здоровался с прежним владельцем."],["",": the establishment has changed hands. The doorman kept greeting the old owner for another week."]],[["",": новый хозяин починил отопление, и артистки больше не репетируют в пальто."],["",": the new owner has fixed the heating, and the performers no longer rehearse in their coats."]],[["",": лавка сменила владельца. Новый взвесил всё заново, и товара стало меньше на треть."],["",": the store has a new owner. He weighed everything again, and the stock shrank by a third."]],[["",": стройка продолжается под новым руководством. Фундамент решили сделать поглубже."],["",": work goes on under new management. It was decided to make the foundation a little deeper."]],[["",": гараж открылся с новым хозяином. Номера на машинах тоже новые."],["",": the garage has reopened under a new owner. The license plates on the cars are new as well."]],[["",": склад принадлежит другим людям. По бумагам там швейные машины, грузчики говорят, что тяжёлые."],["",": the warehouse belongs to other people now. The papers say sewing machines. The movers say heavy ones."]],[["",": владелец сменился тихо, без единого резкого движения."],["",": the owner changed quietly, without a single sudden movement."]],[["",": новый хозяин выиграл заведение в карты. Так он сам говорит, и спорить никто не стал."],["",": the new owner won the place at cards. So he says, and nobody cared to argue."]],[["",": на воротах новый замок и новая табличка. Запах прежний."],["",": there is a new lock on the gate and a new sign. The smell is the same."]],[["",": владелец сменился, а управляющий остался. Он говорит, что его никто и не спрашивал."],["",": the owner has changed, but the manager stayed. He says that nobody asked him."]],[["",": ночью здесь стреляли не меньше получаса. Никто из жильцов ничего не слышал."],["",": there was shooting here last night for at least half an hour. None of the residents heard a thing."]],[["",": утром дворник вымел два ведра гильз. Владелец просит считать это недоразумением."],["",": in the morning the janitor swept up two buckets of shell casings. The owner asks that it be considered a misunderstanding."]],[["",": полиция опросила сорок человек. Все сорок в это время мыли посуду."],["",": the police questioned forty people. All forty were washing dishes at the time."]],[["",": перестрелка закончилась к рассвету. Обе стороны разошлись и заявлений не подавали."],["",": the shooting ended by dawn. Both sides went home and filed no complaints."]],[[""," «","» ",""],[""," “","” ",""]],[["«","» "],["“","” "]],[["«","»"],["“","”"]],[["Когда они идут на дело вместе, отряд сильнее на ","%."],["When they go on a job together, the crew is stronger by ","%."]],[["Если отправить их на дело вместе, отряд будет слабее на ","%."],["If you send them on a job together, the crew will be weaker by ","%."]],[["Удачных дел: ",", нужно 3"],["Successful jobs: ",", 3 needed"]],[["Лояльность: ",", нужно 70"],["Loyalty: ",", 70 needed"]],[["Свободное место капо (всего ",")"],["A free capo position ("," in all)"]],[["Удачных дел: ",", нужно 8"],["Successful jobs: ",", 8 needed"]],[["Навсегда устранил врагов: ",", нужен 1"],["Enemies taken out for good: ",", 1 needed"]],[["Лояльность: ",", нужно 80"],["Loyalty: ",", 80 needed"]],[["Репутация: ",""],["Reputation: ",""]],[["Идёт ","-я неделя, нужна ","-я"],["Week "," or later, now week ",""],[1,0]],[["Бизнесов у семьи: ",", нужно ",""],["Businesses: "," ("," needed)"]],[["Семья "," держит "," и ресторан Луиджи в Нью-Йорке."],["The "," family holds "," and Luigi’s restaurant in New York."]],[["Ранен, "," в больнице."],["Wounded, "," in the hospital."]],[["Арестован на ","."],["Arrested for ","."]],[[""," погиб."],[""," is dead."]],[[""," ранен и проведёт "," в больнице."],[""," is wounded and will spend "," in the hospital."]],[[""," и "," помирились. Вместе они больше не ослабляют отряд."],[""," and "," have made up. Together they no longer weaken the crew."]],[["После этого дела "," и "," стали друзьями. ",""],["After this job "," and "," became friends. ",""]],[[""," сбежал и бросил раненого товарища. Теперь "," его ненавидит. ",""],[""," ran and left a wounded man behind. Now "," hates him. ",""]],[["Вы нарушили перемирие с семьёй "," и потеряли корону репутации."],["You broke the truce with the "," family and lost a crown of reputation."]],[["Цитадель семьи "," пала, но "," бежал. У семьи ещё "," ",", и воевать она не перестанет."],["The "," family’s compound has fallen, but "," got away. The family still has "," "," and will not stop fighting."]],[[""," покинул свой особняк за четыре минуты, через кухонное окно и без чемоданов. Нового адреса он не оставил."],[""," left his mansion in four minutes, by the kitchen window and without luggage. He gave no new address."]],[["Цитадель семьи "," забрала семья ","."],["The "," family has taken the "," family’s compound."],[1,0]],[["Цитадель семьи "," пала. "," погиб."],["The "," family’s compound has fallen. "," is dead."]],[["Семья "," потеряла последнюю точку. "," погиб."],["The "," family has lost its last business. "," is dead."]],[["Цитадель семьи "," пала."],["The "," family’s compound has fallen."]],[["Семья "," потеряла последнюю точку."],["The "," family has lost its last business."]],[[""," скончался в своём доме. По словам соседей, скончался он очень громко и не один."],[""," passed away at his home. The neighbors say he passed away very loudly, and not alone."]],[[""," скончался в гостинице, где жил под чужим именем. По словам соседей, скончался он очень громко и не один."],[""," passed away at a hotel where he was living under another name. The neighbors say he passed away very loudly, and not alone."]],[["Семьи "," больше нет. Её добила семья ","."],["The "," family is no more. The "," family finished it off."]],[["",": ",". Успех."],["",": ",". Success."]],[["",": ",". Неудача."],["",": ",". Failure."]],[[""," погиб. Семьи "," больше нет."],[""," is dead. The "," family is no more."]],[["Это была их последняя точка. "," погиб. Семьи "," больше нет."],["That was their last business. "," is dead. The "," family is no more."]],[[""," бежал. У семьи "," ещё "," "," в других городах, и воевать она не перестанет."],[""," got away. The "," family still has "," "," in other cities and will not stop fighting."]],[["В подвале нашли казну семьи: ",". Это в полтора раза больше благодаря медвежатнику. Половина этих денег чистые, половина грязные."],["The family’s vault was in the cellar: ",". That’s 50% more than usual, thanks to the safecracker. Half of it is clean, half is dirty."]],[["В подвале нашли казну семьи: ",". Половина этих денег чистые, половина грязные."],["The family’s vault was in the cellar: ",". Half of it is clean, half is dirty."]],[["Деньги семьи достались вам: ",". Это в полтора раза больше благодаря медвежатнику. Половина этих денег чистые, половина грязные."],["The family’s money is yours: ",". That’s 50% more than usual, thanks to the safecracker. Half of it is clean, half is dirty."]],[["Деньги семьи достались вам: ",". Половина этих денег чистые, половина грязные."],["The family’s money is yours: ",". Half of it is clean, half is dirty."]],[["Теперь это ваш бизнес. Он откроется через ","."],["The business is yours now. It opens in ","."]],[["Теперь это ваш бизнес. Он будет приносить "," в неделю."],["The business is yours now. It will bring in "," a week."]],[["Медвежатник вскрыл сейф: "," грязными."],["The safecracker opened the safe: "," in dirty money."]],[["Сеть «","» собрана, доход выше на ","%. ","."],["The “","” network is complete, income is up by ","%. ","."]],[["Внутри нашёлся человек, который хочет в семью: ","."],["There was a man inside who wants to join the family: ","."]],[["Мы захватили точку: ","."],["We have taken over a business: ","."]],[["Стена взорвана. На "," стены стали вдвое слабее. ","."],["The wall has been breached. For "," the walls will protect half as well. ","."]],[["Стена взорвана. На "," стены стали вдвое слабее."],["The wall has been breached. For "," the walls will protect half as well."]],[["Точка закрыта на ",": хозяин теряет доход и бонус сети. ","."],["The business is closed for ",": its owner loses the income and the network bonus. ","."]],[["Точка закрыта на ",": хозяин теряет доход и бонус сети."],["The business is closed for ",": its owner loses the income and the network bonus."]],[["В суматохе наши вынесли из кассы ",". Деньги грязные."],["In the confusion our men took "," from the register. The money is dirty."]],[["Мы взорвали точку: ","."],["We have bombed a business: ","."]],[[""," не удался: ","."],[""," failed: ","."]],[["На шум приехала полиция. "," у вас на содержании, поэтому через неделю она уедет."],["The noise brought the police. "," is on your payroll, so they will leave in a week."]],[["На шум приехала полиция. Теперь она "," охраняет эту точку."],["The noise brought the police. They will guard this business for ","."]],[["Полиция взяла под охрану точку: ",". Уедет через ","."],["The police have put a business under guard: ",". They will leave in ","."]],[["Его устранил ",""],["Taken out by ",""]],[[""," устранён навсегда. Семья "," стала слабее."],[""," has been taken out for good. The "," family is weaker now."]],[["Устранил "," из семьи ","."],["Took out "," of the "," family."]],[[""," из семьи "," устранён."],[""," of the "," family has been taken out."]],[[""," ранен и проведёт 4 недели в больнице. Условие устранения не выполнено, поэтому он выжил."],[""," is wounded and will spend 4 weeks in the hospital. He survived because the way to take him out was not followed."]],[[""," ранен и проведёт 4 недели в больнице. Он выжил: вы пока не знаете, как его устранить."],[""," is wounded and will spend 4 weeks in the hospital. He survived: you don’t yet know how to take him out."]],[["Отправил "," в больницу."],["Put "," in the hospital."]],[[""," из семьи "," в больнице на 4 недели."],[""," of the "," family is in the hospital for 4 weeks."]],[[""," промахнулся. "," жив и знает, кто его послал."],[""," missed. "," is alive and knows who sent him."]],[["Покушение на "," сорвалось."],["The hit on "," failed."]],[["Покушение на человека из семьи "," сорвалось."],["A hit on a man of the "," family has failed."]],[["Информатор рассказал, как устранить человека по кличке ","."],["An informer told us how to get to ","."]],[[""," принят в семью."],[""," has joined the family."]],[[""," ушёл ни с чем."],[""," left empty-handed."]],[["Повышен. Новый ранг: ","."],["Promoted to ","."]],[[""," повышен. Теперь он ","."],[""," has been promoted to ","."]],[[""," получил премию."],[""," has received a bonus."]],[[""," уехал на неделю отдохнуть."],[""," has gone away for a week’s rest."]],[["Узнал, что вы избавились от человека по кличке ","."],["Found out you had "," removed."]],[[""," работал на полицию. Больше он никому ничего не расскажет."],[""," was working for the police. He won’t be telling anybody anything anymore."]],[[""," был честен с вами. Остальные это знают, и лояльность упала. Значит, крыса это ","."],[""," was honest with you. The others know it, and their loyalty has dropped. So the rat is ","."]],[[""," был честен с вами. Остальные это знают, и лояльность упала."],[""," was honest with you. The others know it, and their loyalty has dropped."]],[[" Значит, крыса это ","."],[" So the rat is ","."]],[["",": охранников теперь ","."],["",": guards now ","."]],[["",": теперь отмывает больше денег."],["",": now launders more money."]],[["Семья переехала. Новый дом: ",", мест для бойцов: ","."],["The family has moved. New home: ",", room for "," men."]],[[""," взят на содержание."],[""," is on the payroll."]],[[""," больше не получает денег."],[""," is no longer paid."]],[[""," стал вашим консильери."],[""," is now your consigliere."]],[["Перемирие с семьёй "," на ","."],["A truce with the "," family for ","."]],[["Договорились на ",". Семья "," вас не тронет, её бойцы будут нападать только на другие семьи."],["Agreed for ",". The "," family won’t touch you, and its men will attack only the other families."]],[["Торговля с ней принесёт вам "," чистыми в неделю."],["Trade with it will bring you "," a week in clean money."]],[["Одна звезда розыска снята. "," работает на полицию."],["One wanted star removed. "," is working for the police."]],[["Снова в строю: ","."],["Back on their feet: ","."]],[["Две звезды розыска сняты. На свободе: ",". Все видят, что вы своих не бросаете. Репутация выросла."],["Two wanted stars removed. Released: ",". Everyone can see that you stand by your own. Your reputation has gone up."]],[[" На свободе: ",". Все видят, что вы своих не бросаете. Репутация выросла."],[" Released: ",". Everyone can see that you stand by your own. Your reputation has gone up."]],[[""," из тайника стали чистыми, без комиссии."],[""," from the stash is now clean, with no fee."]],[["",": пожарный инспектор нашёл сорок одно нарушение и устал считать."],["",": the fire inspector found forty-one violations and got tired of counting."]],[["",": точка закрыта на 3 недели."],["",": closed for 3 weeks."]],[["Все ваши точки работают. ",": охранников теперь ",", двоим новым платит профсоюз."],["All your businesses are open. ",": guards now ",", the two new ones are paid by the union."]],[["Выполнил поручение. ","."],["Did a favor for an official. ","."]],[[""," сдержал слово. ",""],[""," kept his word. ",""]],[["Провалил поручение. ","."],["Failed a favor for an official. ","."]],[[""," недоволен: поручение провалено."],[""," is displeased: the favor was not done."]],[[""," ранен и проведёт 2 недели в больнице."],[""," is wounded and will spend 2 weeks in the hospital."]],[["Полиция уехала ни с чем: "," остался на свободе."],["The police left with nothing: "," is still free."]],[[""," и "," вами недовольны. Дайте им премию или отдых, иначе могут уйти к врагу."],[""," and "," are unhappy with you. Give them a bonus or some rest, or they may go over to the enemy."]],[[""," вами недоволен. Дайте ему премию или отдых, иначе может уйти к врагу."],[""," is unhappy with you. Give him a bonus or some rest, or he may go over to the enemy."]],[["Перешёл в семью ","."],["Joined the "," family."]],[[""," предал нас и перешёл в семью ",". Как его устранить, мы знаем."],[""," has betrayed us and joined the "," family. We know how to take him out."]],[["Семье "," нечем платить, и "," ушёл."],["The "," family has no money to pay its men, and "," has left."]],[["Семья "," приняла нового бойца по кличке ","."],["The "," family has taken on a new man they call ","."]],[["Семья "," расширяется: теперь у неё есть место для "," бойцов."],["The "," family is expanding: it now has room for "," men."]],[["Это семья ",". Теперь у них место на "," бойцов!"],["It’s the "," family. They have room for "," men now!"]],[[""," из семьи "," повышен. Теперь он ","."],[""," of the "," family has been promoted to ","."]],[["Семья "," взяла нашу цитадель. "," вернулся домой."],["The "," family has taken our compound. "," is back home."]],[["Семья "," взяла нашу цитадель. "," больше не наша."],["The "," family has taken our compound. "," is no longer ours."]],[[""," вернулся домой."],[""," is back home."]],[[""," больше не наша."],[""," is no longer ours."]],[["Семья "," штурмовала нашу цитадель, но мы отбились. Охраны осталось: ","."],["The "," family stormed our compound, but we held it. Guards left: ","."]],[["Его убил "," из семьи ",""],["Killed by "," of the "," family"]],[["Это "," из семьи ",". Стреляла семья ","."],["It’s "," of the "," family. The "," family did it."]],[["Мы потеряли человека. "," убит. Стрелял "," из семьи ","."],["We have lost a man. "," is dead. The shooter was "," of the "," family."]],[["На нашего человека напали. "," ранен и пролежит в больнице 3 недели. Стрелял "," из семьи ","."],["One of our men was attacked. "," is wounded and will be in the hospital for 3 weeks. The shooter was "," of the "," family."]],[["Стрелял ",", семья ",". Метил в семью ","."],["The shooter was ",", "," family. He was after the "," family."]],[["На нашего человека напали, но обошлось. "," цел. Стрелял "," из семьи ","."],["One of our men was attacked, but came to no harm. "," is unhurt. The shooter was "," of the "," family."]],[["Мы потеряли точку: ",". Теперь там люди семьи ",", привёл их ","."],["We have lost a business: ",". The "," family’s men are there now, led by ","."]],[["Нас взорвали: ",". Точка закрыта на 3 недели, и охраны там стало меньше. Это сделала семья ","."],["We were bombed: ",". The business is closed for 3 weeks and has fewer guards. It was the "," family."]],[["Семья ",": "," захватил чужую точку. ","."],["The "," family: "," took over a rival business. ","."]],[["Семья ",": "," взорвал чужую точку. ","."],["The "," family: "," bombed a rival business. ","."]],[["Теперь здесь семья ","."],["The "," family is here now."]],[["Семья "," отняла у семьи ","!"],["The "," family took it from the "," family!"]],[["Семья "," взорвала точку семьи ","!"],["The "," family bombed the "," family!"]],[["На нас напали, но охрана отбилась: ",". Нападавших вёл "," из семьи ",", ","."],["We were attacked, but the guards held: ",". The attackers were led by "," of the "," family, ","."]],[["Попросить ",""],["Ask ",""]],[["Он занят ещё ",""],["He will be busy for ",""]],[[""," предлагает мир"],[""," offers peace"]],[["Послать конверт: ",""],["Send an envelope: ",""]],[["Семья "," будет чаще нападать на вас, а репутация немного вырастет"],["The "," family will attack you more often, and your reputation will rise a little"]],[["Вы отказались от мира с семьёй ","."],["You refused peace with the "," family."]],[[""," просит прибавки"],[""," asks for a raise"]],[[""," закрывает за собой дверь. «Я делаю больше других, Дон. Хочу, чтобы это было видно и в конверте»."],[""," closes the door behind him. “I do more than the others, Don. I’d like my envelope to show it.”"]],[["Дать ",""],["Give him ",""]],[[""," получил прибавку."],[""," got his raise."]],[[""," ушёл без прибавки и затаил обиду."],[""," left without a raise and holds a grudge."]],[[""," работает на полицию."],[""," is working for the police."]],[["Полиция слишком много знает о наших делах. Проболтаться мог только один из двоих: ","."],["The police know too much about our affairs. Only one of these two could have talked: ","."]],[["Убрать: ",""],["Remove ",""]],[["Вы потеряете бойца силой ",""],["You will lose a man with strength ",""]],[["Сила ",". Если он честен, лояльность остальных упадёт, а крыса останется"],["Strength ",". If he is honest, the others will lose loyalty and the rat will remain"]],[["Заплатить штраф: "," чистых денег"],["Pay the fine: "," in clean money"]],[["Заплатили штраф налоговой: ","."],["Paid a fine to the tax office: ","."]],[["Выполните его просьбу, и он сделает чистыми "," из тайника. Этого хватит на штраф"],["Do him a favor, and he will launder "," from the stash. That will be enough for the fine"]],[["Выполните его просьбу, и он сделает чистыми "," из тайника."],["Do him a favor, and he will launder "," from the stash."]],[["Пропадёт треть тайника: ",", розыск немного вырастет"],["A third of the stash will be lost: ",", your heat will rise a little"]],[["Семья "," хочет купить вашу точку"],["The "," family wants to buy your business"]],[["Человек в белых перчатках кладёт на стол чек. ",", ",". «Место всё равно беспокойное», добавляет он."],["A man in white gloves puts a check on the table. ",", ",". “It’s a troublesome spot anyway,” he adds."]],[["Продать за "," чистых денег"],["Sell for "," in clean money"]],[["Точка перейдёт семье ",""],["The business will go to the "," family"]],[["",": продано семье "," за ","."],["",": sold to the "," family for ","."]],[["Репутация немного вырастет, семья "," запомнит отказ"],["Your reputation will rise a little, and the "," family will remember the refusal"]],[["Вы отказались продать точку семье ","."],["You refused to sell a business to the "," family."]],[["Семья "," сдала полиции вашего человека. "," сидит у вас в кабинете, а у дверей ресторана уже стоит патрульная машина."],["The "," family has turned in one of your men. "," is sitting in your office, and there’s already a patrol car outside the restaurant."]],[["Откупиться: ",""],["Pay them off: ",""]],[["За "," полиция забыла, зачем приезжала. "," остался на свободе."],["For "," the police forgot why they had come. "," is still free."]],[[""," ушёл через кухню. Полиция поняла, что её обманули, и розыск вырос на звезду."],[""," left through the kitchen. The police realized they had been fooled, and your heat rose by a star."]],[["Вы отдали полиции своего человека. "," выйдет через 3 недели. Репутация упала."],["You handed one of your men over to the police. "," will be out in 3 weeks. Your reputation has dropped."]],[["Оплатить квартиру на год: ",""],["Pay her rent for a year: ",""]],[["Купить партию: ",""],["Buy the load: ",""]],[["Ордер потерялся. Это стоило ","."],["The warrant has been lost. It cost ","."]],[["Семья "," взяла ваш последний дом. Отступать больше некуда."],["The "," family has taken your last home. There is nowhere left to retreat."]],[["Устранено: ","."],["Taken out: ","."]],[["Собрано: ","."],["Completed: ","."]],[["У вас ушло ","."],["It took you "," weeks."]],[["У вас ","%."],["You have ","%."]],[["Погибло: ","."],["Killed: ","."]],[["У вас ","."],["You have ","."]],[["Итог недели: "," чистых денег, отмыто ","."],["The week’s result: "," in clean money, "," laundered."]],[["Чистых денег не хватило, и я добавил "," из тайника. Полиция это заметила: розыск вырос."],["There wasn’t enough clean money, so I added "," from the stash. The police noticed, and our heat has risen."]],[[""," выписался из больницы."],[""," has left the hospital."]],[[""," вышел из тюрьмы."],[""," is out of jail."]],[["",": снова открыто."],["",": open again."]],[["Перемирие с семьёй "," закончилось."],["The truce with the "," family has ended."]],[["Полиция устроила облаву и забрала нашего человека. "," выйдет через 3 недели. Репутация упала."],["The police raided us and took one of our men. "," will be out in 3 weeks. Your reputation has dropped."]],[[""," сбежал от облавы и не предупредил товарища. Теперь "," его ненавидит. ",""],[""," fled the raid without warning the other man. Now "," hates him. ",""]],[["У семьи "," теперь есть бизнес ",". Она может пойти на штурм нашей цитадели. Поставьте там охрану или отберите точку."],["The "," family now has a business ",". It may storm our compound. Put guards there or take the business away."]],[[""," не дождался разговора с вами и ушёл."],[""," got tired of waiting to talk to you and left."]],[[""," просится к нам в семью."],[""," asks to join our family."]],[[""," корона наша, Дон! ",""],[""," crown is ours, Don! ",""]],[["Семья "," донесла на нас в полицию. Розыск вырос на ползвезды."],["The "," family informed on us to the police. The wanted level went up by half a star."]],[["Две звезды розыска сняты. На свободе: ","."],["Two wanted stars removed. Released: ","."]],[["Вы отдали полиции своего человека. "," выйдет через 3 недели."],["You handed one of your men over to the police. "," will be out in 3 weeks."]],[["Полиция устроила облаву и забрала нашего человека. "," выйдет через 3 недели."],["The police raided us and took one of our men. "," will be out in 3 weeks."]]],"n":[[["неделю","недели","недель"],["week","weeks"]],[["бизнес","бизнеса","бизнесов"],["business","businesses"]],[["охранник сбежал","охранника сбежали","охранников сбежали"],["guard","guards"]]]};
 GAME.ru = (addEventListener) => {
 /* ═══════════ ДАННЫЕ: города, точки, люди, чиновники ═══════════ */
 const LANG = 'ru';
 const AUTHOR = 'https://enifimov.itch.io/dons-view/purchase';
-const VERSION = '1.39'; // видна на заставке и в меню, совпадает с версией приложения
+const VERSION = '1.45'; // видна на заставке и в меню, совпадает с версией приложения
 const CITIES = [
   { id: 'ny', name: 'Нью-Йорк', at: 'в Нью-Йорке', cx: 210, x: 40, fam: 'red', chief: 'Капитан О’Хара' },
   { id: 'fl', name: 'Флорида', at: 'во Флориде', cx: 600, x: 430, fam: 'violet', chief: 'Шериф Пруитт' },
@@ -5768,7 +6140,7 @@ const OFFICIALS = {
     role: 'Судья',
     seed: 981,
     look: { hat: 0, face: 2, hair: 5, glass: 1, mus: 4, age: 1, coat: 7 },
-    give: 'Снимет две звезды розыска и освободит арестованных бойцов',
+    give: 'Снимет две звезды розыска и освободит арестованных бойцов, а репутация вырастет',
     need: '',
     tasks: [
       [
@@ -5990,7 +6362,7 @@ const OFFICIALS = {
     role: 'Редактор «Вечернего вестника»',
     seed: 748,
     look: { hat: 3, face: 3, hair: 4, glass: 1, mus: 0, age: 0, coat: 1 },
-    give: 'Напишет о вас хорошую статью: +1 корона репутации',
+    give: 'Напишет о вас хорошую статью, и репутация немного вырастет',
     need: '',
     tasks: [
       [
@@ -6135,6 +6507,18 @@ const OFFICIALS = {
   },
 };
 const OFF_IDS = Object.keys(OFFICIALS);
+// Что открывает каждая корона репутации и что теряется вместе с четвёртой и пятой
+const CROWNS = [
+  ['Первая', 'Можно пригласить консильери и переехать в дом за рестораном.'],
+  ['Вторая', 'Можно назначить младшего босса и снять этаж в гостинице.'],
+  ['Третья', 'Можно купить загородное поместье.'],
+  [
+    'Четвёртая',
+    'Начальники полиции на содержании берут вдвое меньше.',
+    'Мы потеряли четвёртую корону. Начальники полиции снова берут полную цену.',
+  ],
+  ['Пятая', 'Все ваши бизнесы приносят на 10% больше.', 'Мы потеряли пятую корону. Бизнесы снова приносят как раньше.'],
+];
 
 /* «Вечерний вестник» пишет для города: ни имён, ни фамилий, ни семей. Кто за чем стоит, Луиджи подписывает карандашом.
    p это название точки. take: сменился хозяин, bomb: взрыв */
@@ -6347,7 +6731,7 @@ const CITY_NEWS = [
   ],
   ['Забастовка дворников', 'Она длилась полдня. К обеду стало ясно, кто в городе главный.'],
   ['Лекция о честности', 'Собрала полный зал. После лекции у лектора не нашлось кошелька.'],
-  ['Свадьба на пароме', 'Невеста сказала «да», когда паром отошёл от причала. Жених к тому времени уже прыгнул.'],
+  ['Свадьба на пароме', 'Паром отошёл раньше времени и увёз невесту без жениха. Венчание перенесли на обратный рейс.'],
   ['Жара в театре', 'На третьем акте Гамлет попросил воды. Ему аплодировали стоя.'],
   ['Библиотеке вернули книгу', 'Её взяли сорок лет назад. Штраф решили не считать, чтобы не пугать читателя.'],
   ['Попугай даёт показания', 'Птица повторяет один и тот же адрес. Следователь поехал проверить и вернулся с пиццей.'],
@@ -6361,8 +6745,8 @@ const ADS = [
   'Ищу партнёра по шахматам. Прежний уехал и не попрощался.',
   'Бетон круглые сутки. Доставка ночью за полцены.',
   'Продам лодку. Быстрая, тихая, номер закрашен.',
-  'Сдаётся комната с видом на участок. Для людей с крепкими нервами.',
-  'Настройщик роялей. Привезённое в рояле не осматриваю.',
+  'Сдаётся комната с видом на полицейский участок. Для людей с крепкими нервами.',
+  'Перевожу рояли. Что внутри, не спрашиваю.',
   'Куплю алиби на вечер вторника. Недорого.',
   'Парикмахерская «У Сальваторе». Кресла теперь стоят лицом к двери.',
   'Кондитерская ищет ученика. Умение молчать приветствуется.',
@@ -6571,11 +6955,11 @@ function cityBack(c) {
   return `<clipPath id="cl-${c.id}"><rect x="${x}" y="30" width="340" height="506" rx="6"/></clipPath><g clip-path="url(#cl-${c.id})"><rect x="${x}" y="30" width="340" height="506" fill="url(#sky-${c.id})"/><g stroke="#fff" stroke-opacity=".045" fill="none"><path d="M${x} 190H${x + 340}M${x} 300H${x + 340}M${x} 415H${x + 340}M${x + 170} 90V536M${x + 52} 90V536M${x + 288} 90V536" stroke-width="9"/><path d="M${x} 190H${x + 340}M${x} 300H${x + 340}M${x} 415H${x + 340}M${x + 170} 90V536" stroke-dasharray="7 8" stroke-opacity=".12"/></g>${land}</g><rect x="${x}" y="30" width="340" height="506" rx="6" fill="none" stroke="#5B4A2E" stroke-width="2"/><rect x="${x + 4}" y="34" width="332" height="498" rx="4" fill="none" stroke="#C39A54" stroke-opacity=".22"/>`;
 }
 
-function titleArt() {
+function titleArt(phone) {
   const slats = [...Array(17)]
     .map((_, i) => `<rect x="520" y="${96 + i * 27}" width="560" height="9" fill="#0A0806"/>`)
     .join('');
-  return `<svg class="tart" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tn" y2="1" x2="0"><stop stop-color="#1B2A3E"/><stop offset=".62" stop-color="#5A4A48"/><stop offset="1" stop-color="#C07A3C"/></linearGradient><radialGradient id="tl"><stop stop-color="#FFD98A" stop-opacity=".85"/><stop offset=".35" stop-color="#E09A3E" stop-opacity=".34"/><stop offset="1" stop-color="#E09A3E" stop-opacity="0"/></radialGradient><linearGradient id="tw" x2="0" y2="1"><stop stop-color="#1A120C"/><stop offset="1" stop-color="#0A0705"/></linearGradient><linearGradient id="td" x2="0" y2="1"><stop stop-color="#5A3820"/><stop offset=".12" stop-color="#3A2314"/><stop offset="1" stop-color="#140B06"/></linearGradient></defs>
+  return `<svg class="tart" viewBox="${phone ? '480 136 640 630' : '0 0 1600 900'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tn" y2="1" x2="0"><stop stop-color="#1B2A3E"/><stop offset=".62" stop-color="#5A4A48"/><stop offset="1" stop-color="#C07A3C"/></linearGradient><radialGradient id="tl"><stop stop-color="#FFD98A" stop-opacity=".85"/><stop offset=".35" stop-color="#E09A3E" stop-opacity=".34"/><stop offset="1" stop-color="#E09A3E" stop-opacity="0"/></radialGradient><linearGradient id="tw" x2="0" y2="1"><stop stop-color="#1A120C"/><stop offset="1" stop-color="#0A0705"/></linearGradient><linearGradient id="td" x2="0" y2="1"><stop stop-color="#5A3820"/><stop offset=".12" stop-color="#3A2314"/><stop offset="1" stop-color="#140B06"/></linearGradient></defs>
 <rect width="1600" height="900" fill="url(#tw)"/>${[...Array(12)].map((_, i) => `<path d="M${i * 140} 0V640" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`).join('')}
 <rect x="500" y="70" width="600" height="500" fill="#2A1A0F"/><rect x="520" y="90" width="560" height="460" fill="url(#tn)"/><circle cx="960" cy="190" r="34" fill="#F1E3C4" opacity=".85"/>
 ${skyline(520, 560, 552, 90, 300, 77, '#2A2A35')}${skyline(520, 560, 552, 40, 190, 19, '#14141C', '#FFC765')}<g class="rain">${[
@@ -6968,6 +7352,9 @@ function renameCons(d) {
   S.log.forEach((x) => (x.t = x.t.split(was).join(S.cons.me.name)));
   return '';
 }
+const crownNow = () => Math.min(5, Math.floor(S.rep / 20));
+// Начальник полиции берёт меньше с того, кого уважают
+const bribeCost = () => (crownNow() >= RULE.bribeCrown ? RULE.bribe / 2 : RULE.bribe);
 const signed = (n) => (n >= 0 ? '+' : '') + money(n);
 const plural = (n, a, b, c) => {
   const x = Math.abs(n) % 100,
@@ -6999,6 +7386,8 @@ const RULE = {
   hit: 800,
   intel: 1500,
   crew: 3,
+  pressAt: [20, 22, 24], // с этого числа ваших бизнесов чужие семьи жмут всё сильнее: чаще, большими отрядами, на деньги из казны
+  foeSure: 0.6, // и зовут подмогу, пока шанс меньше этого
   crewAssault: 5,
   consCost: 2000,
   consWeek: 4,
@@ -7030,7 +7419,24 @@ const RULE = {
   bonus: 10, // лояльность за премию
   bonusWeeks: 4, // премию одному бойцу дают не чаще
   // репутация: за что растёт и за что падает
-  rep: { take: 2, kill: 4, fort: 12, fail: 2, lost: 4, blown: 2, dead: 3, fire: 4, debt: 5, idle: 2 },
+  rep: {
+    take: 1.5,
+    kill: 4,
+    fort: 20,
+    fail: 2,
+    lost: 3,
+    blown: 2,
+    dead: 5,
+    fire: 4,
+    debt: 5,
+    idle: 2,
+    jail: 4,
+    press: 5,
+  },
+  repMax: 110, // пять корон это 100, а запас сверху не даёт потерять пятую из-за одной тихой недели
+  bribeCrown: 4, // с этой короны начальники полиции берут вдвое меньше
+  richCrown: 5, // с этой короны бизнесы приносят больше
+  richMore: 0.1,
   favorPro: 2, // в поручении по своему делу специалист считается за двоих
   favorHard: 1.25,
   friends: 0.15,
@@ -7135,6 +7541,7 @@ const tiesOf = (d) =>
       (WHY[t[3]] || [''])[t[0] === d ? 0 : WHY[t[3]].length - 1],
       t[0] === d,
     ]);
+const isNear = (d) => S.fam.some((m) => m.d === d) || Object.values(S.cand).some((m) => m.d === d);
 const cutTies = (d) => {
   S.ties = S.ties.filter((t) => t[0] !== d && t[1] !== d);
 };
@@ -7167,7 +7574,8 @@ function income(n) {
   const st = S.nodes[n.id],
     k = KIND[n.type];
   if (st.shut || !k.rev) return 0;
-  return Math.round(k.rev * (NETS[n.type] && netOn(st.o, n.type) ? netMult(n.type) : 1));
+  const more = st.o === 'player' && crownNow() >= RULE.richCrown ? 1 + RULE.richMore : 1;
+  return Math.round(k.rev * (NETS[n.type] && netOn(st.o, n.type) ? netMult(n.type) : 1) * more);
 }
 const frontCap = (id) => (S.nodes[id].shut ? 0 : RULE.frontCap + S.nodes[id].lvl * RULE.frontUp);
 
@@ -7200,7 +7608,7 @@ function econ(o = 'player') {
     (you && S.cons ? RULE.consWage : 0);
   e.guardPay = (e.guards - e.free) * guardPay(o); // людям профсоюза платит профсоюз
   e.bribes = you ? CITIES.filter((c) => S.bribes[c.id]).length : 0;
-  e.bribePay = e.bribes * RULE.bribe;
+  e.bribePay = e.bribes * bribeCost();
   const x = Math.max(0, e.venues - 4);
   e.over = Math.floor(x * 180 + Math.pow(x, 1.35) * 45);
   e.cost = e.wages + e.guardPay + e.bribePay + e.over;
@@ -7672,7 +8080,7 @@ const heatUp = (n) => {
   S.heat = clamp(S.heat + n, 0, 100);
 };
 const repUp = (n) => {
-  S.rep = clamp(S.rep + n, 0, 100);
+  S.rep = clamp(S.rep + n, 0, RULE.repMax);
 };
 function provoke(f, n) {
   const D = S.dons[f];
@@ -8119,7 +8527,8 @@ const DO = {
             x.st = 'ok';
             x.t = 0;
           });
-          return `Две звезды розыска сняты.${w.length ? ` На свободе: ${w.map((x) => x.nick).join(', ')}.` : ''}`;
+          repUp(RULE.rep.jail * w.length);
+          return `Две звезды розыска сняты.${w.length ? ` На свободе: ${w.map((x) => x.nick).join(', ')}. Все видят, что вы своих не бросаете. Репутация выросла.` : ''}`;
         },
         port: () => {
           const a = Math.min(5000, Math.max(0, S.dirty));
@@ -8136,12 +8545,12 @@ const DO = {
           return `${place(NODE[target])}: точка закрыта на 3 недели.`;
         },
         editor: () => {
-          repUp(20);
+          repUp(RULE.rep.press);
           news(5, [
             'Человек с большим сердцем',
             'Наш корреспондент провёл вечер в ресторане Луиджи и нашёл там доброту, щедрость и отличную пасту.',
           ]);
-          return 'Корона репутации ваша.';
+          return 'О вас хорошо написали. Репутация немного выросла.';
         },
         union: () => {
           owned('player').forEach((n) => {
@@ -8319,7 +8728,8 @@ function rivalTurn(f) {
     F = FAMS[f],
     T = F.temper;
   if (!D.alive) return;
-  const mine = () => venues(f);
+  const mine = () => venues(f),
+    press = RULE.pressAt.filter((n) => venues('player').length >= n).length; // от 0 до 3
   // Бюджет: дон откладывает долю прибыли в подвал, остальное тратится на охрану, людей и дом побольше
   const e = econ(f),
     men = S.foes.filter((x) => x.f === f),
@@ -8345,12 +8755,26 @@ function rivalTurn(f) {
     }
   }
   const buy = (price, spare = 0) => D.cash >= price + spare && ((D.cash -= price), true);
+  // Когда вы слишком выросли, дон тратит на войну и казну, но неприкосновенный запас не трогает
+  const pay = (price) => {
+    const take = Math.max(0, price - D.cash);
+    if (take > (press ? Math.max(0, D.vault - D.nest) : 0)) return false;
+    D.vault -= take;
+    D.cash = Math.max(0, D.cash + take - price);
+    return true;
+  };
   const cap = Math.min(8, 4 + Math.floor(S.week / 7));
   if (mine().length && e.net > 0 && rnd() < (T.guard || 0.45)) {
     const w = owned(f).filter((n) => S.nodes[n.id].g < (n.type === 'compound' ? 9 : cap));
-    if (w.length && buy(RULE.guardHire)) S.nodes[pick(w).id].g++;
+    if (w.length && pay(RULE.guardHire)) S.nodes[pick(w).id].g++;
   }
-  if (men.length < roomOf(f) && e.net > 400 && mine().length >= 2 && rnd() < 0.14 * (T.recruit || 1) && buy(900, 500)) {
+  if (
+    men.length < roomOf(f) &&
+    e.net > 400 &&
+    mine().length >= 2 &&
+    rnd() < 0.14 * (T.recruit || 1) &&
+    (press ? pay(900) : buy(900, 500))
+  ) {
     const x = newFoe(f, 1);
     if (x) say('Враги', `Семья ${F.name} приняла нового бойца по кличке ${x.nick}.`);
   }
@@ -8428,25 +8852,27 @@ function rivalTurn(f) {
       return;
     }
   }
-  let acts = S.week < 9 ? 1 : 2 + (D.size > 1 ? 1 : 0);
+  let acts = S.week < 9 ? 1 : 2 + (D.size > 1 ? 1 : 0) + press;
   const go =
-    (0.17 + Math.min(0.13, S.week * 0.006) + D.anger * 0.02) *
+    (0.17 + Math.min(0.13, S.week * 0.006) + D.anger * 0.02 + press * 0.08) *
     (T.go || 1) *
     clamp(0.25 + venues('player').length * 0.12, 0.45, 2.2);
+  const gone = new Set(); // кто уже сходил на дело на этой неделе
   crewOf(f)
     .sort(() => rnd() - 0.5)
     .forEach((e) => {
-      if (!acts || e.st !== 'ok' || rnd() > go) return;
+      if (!acts || e.st !== 'ok' || gone.has(e) || rnd() > go) return;
       const W = T.w,
         x = rnd() * (W.cap + W.bomb + W.hit),
         op = x < W.cap ? 'cap' : x < W.cap + W.bomb ? 'bomb' : 'hit';
-      if (!buy({ cap: RULE.capture, bomb: RULE.sabotage, hit: RULE.hit }[op])) return; // на дело не хватило денег
+      if (!pay({ cap: RULE.capture, bomb: RULE.sabotage, hit: RULE.hit }[op])) return; // на дело не хватило денег
       acts--;
       const hostile = (o) => (o === 'player' ? !D.truce && S.week > 3 : o !== f);
       // На маленькую семью почти не тратят сил, а за лидером охотятся все
       const mood = (1.25 - S.rep / 140 + D.anger * 0.3) * clamp(0.1 + venues('player').length * 0.13, 0.4, 1.9);
-      const power =
+      const power = (mates = []) =>
         (e.str * 1.3 +
+          mates.reduce((a, x) => a + x.str, 0) +
           Math.min(18, S.week) +
           (op === 'bomb' ? (e.specs.includes('bomb') ? 12 : 0) + (netOn(f, 'arms') ? 8 : 0) : 0)) *
         attackMul(f);
@@ -8508,18 +8934,27 @@ function rivalTurn(f) {
       const was = S.nodes[n.id].o,
         st = S.nodes[n.id],
         you = was === 'player';
-      if (
-        rnd() <
-        winChance(
-          power,
-          defence(n.id, {
-            stealth: op === 'bomb',
-            fire: e.specs.includes('arson'),
-            ram: op !== 'bomb' && e.specs.includes('bomb'),
-          }).d,
-        )
-      ) {
-        e.str = Math.min(66, e.str + 1);
+      const mates = [],
+        chance = () => {
+          const has = (s) => [e, ...mates].some((x) => x.specs.includes(s));
+          return winChance(
+            power(mates),
+            defence(n.id, {
+              stealth: op === 'bomb',
+              fire: has('arson'),
+              ram: op !== 'bomb' && has('bomb'),
+            }).d,
+          );
+        };
+      gone.add(e);
+      for (const x of crewOf(f).sort((a, b) => b.str - a.str)) {
+        if (mates.length >= Math.min(2, press) || chance() >= RULE.foeSure) break;
+        if (gone.has(x)) continue;
+        mates.push(x);
+        gone.add(x);
+      }
+      if (rnd() < chance()) {
+        [e, ...mates].forEach((x) => (x.str = Math.min(66, x.str + 1)));
         if (op === 'cap') {
           takeVenue(n.id, f, 2);
           if (you) repUp(-RULE.rep.lost);
@@ -8553,7 +8988,7 @@ function rivalTurn(f) {
           );
         }
       } else {
-        foeFail(e);
+        [e, ...mates].forEach(foeFail);
         if (you) {
           repUp(1);
           if (rnd() < 0.4) st.g = Math.max(0, st.g - 1);
@@ -8806,10 +9241,11 @@ function eventView() {
               say('Полиция', `${m.nick} ушёл через кухню. Полиция поняла, что её обманули, и розыск вырос на звезду.`);
             },
           ),
-          o('Отдать его полиции', 'Он проведёт 3 недели под арестом, его лояльность −10', () => {
+          o('Отдать его полиции', 'Он проведёт 3 недели под арестом, его лояльность −10, репутация упадёт', () => {
             jail(m, 3);
+            repUp(-RULE.rep.jail);
             m.loy = clamp(m.loy - 10, 0, 100);
-            say('Полиция', `Вы отдали полиции своего человека. ${full(m)} выйдет через 3 недели.`);
+            say('Полиция', `Вы отдали полиции своего человека. ${full(m)} выйдет через 3 недели. Репутация упала.`);
           }),
         ],
       };
@@ -9043,8 +9479,12 @@ function endWeek() {
     if (v.length > 1) {
       const m = pick(v);
       jail(m, 3);
+      repUp(-RULE.rep.jail);
       S.stamp = 'Арестован';
-      say('Полиция', `Полиция устроила облаву и забрала нашего человека. ${full(m)} выйдет через 3 недели.`);
+      say(
+        'Полиция',
+        `Полиция устроила облаву и забрала нашего человека. ${full(m)} выйдет через 3 недели. Репутация упала.`,
+      );
       const f = pick(v.filter((x) => x !== m));
       if (rnd() < 0.3 && tie(m.d, f.d, -1, 'raid'))
         say(
@@ -9095,6 +9535,12 @@ function endWeek() {
     }
   });
   left.forEach(release);
+  S.ties = S.ties.filter((t) => isNear(t[0]) && isNear(t[1]));
+  // Новая корона открывает что-то новое, а потеря четвёртой и пятой кое-что отнимает
+  const had = Math.min(5, Math.floor(S.repWas / 20)),
+    now = crownNow();
+  if (now > had) for (let i = had; i < now; i++) notes.push(`${CROWNS[i][0]} корона наша, Дон! ${CROWNS[i][1]}`);
+  if (now < had && had > 3) notes.push(CROWNS[had - 1][2]);
   S.track.push({ w: S.week, v: score() });
   checkEnd();
   if (!S.over) {
@@ -9237,8 +9683,8 @@ function loadSave(text) {
     N[k] = num(g[k], N[k] || 0);
   });
   N.heat = num(g.heat, 10, 0, 100);
-  N.rep = num(g.rep, 10, 0, 100);
-  N.repWas = num(g.repWas, N.rep, 0, 100);
+  N.rep = num(g.rep, 10, 0, RULE.repMax);
+  N.repWas = num(g.repWas, N.rep, 0, RULE.repMax);
   N.heatWas = num(g.heatWas, num(g.heat, 10, 0, 100), 0, 100);
   N.winsWas = num(g.winsWas, 0, 0);
   N.consPick = num(g.consPick, 0, 0, 2) | 0;
@@ -9421,7 +9867,9 @@ function loadSave(text) {
   }
   S.paper = null;
   S.result = null;
-  S.news = [];
+  S.news = arr(g.news)
+    .slice(0, 60)
+    .map((x) => ({ p: num(x.p, 0), h: str(x.h), t: str(x.t), pen: str(x.pen) }));
 }
 
 /* ═══════════ СПРАВОЧНИК: числа берутся из правил, поэтому не расходятся с игрой ═══════════ */
@@ -9440,7 +9888,7 @@ const HELP = {
   money: [
     'Чистые и грязные деньги',
     () =>
-      `<p>Бизнесы приносят два вида денег. <b class="cl">Чистые</b> можно тратить на что угодно. <b class="di">Грязные</b> копятся в тайнике и годятся только для улицы.</p>${li(['Чистыми платят жалованье бойцам, охране и полиции, платят за расширение ресторана или банка, нанимают консильери.', 'За всё остальное (нападения, наём людей, премии, сведения) сначала уходят грязные, а чистые добавляются, только если грязных не хватило.', `Каждую неделю вы платите жалованье: слабому бойцу около ${money(wageOf({ str: 24 }))}, сильному ${money(wageOf({ str: 55, rank: 2 }))} и больше, консильери ${money(RULE.consWage)}. Охранник стоит ${money(RULE.guard)}, начальник полиции на содержании ${money(RULE.bribe)}.`, 'Если бизнесов больше четырёх, появляются накладные расходы: чем больше точек, тем дороже ими управлять.', 'Если чистых не хватило на расходы, недостачу возьмут из тайника, но розыск немного вырастет. Если и там пусто, жалованье задерживается и все бойцы теряют по 8 лояльности в неделю.'])}`,
+      `<p>Бизнесы приносят два вида денег. <b class="cl">Чистые</b> можно тратить на что угодно. <b class="di">Грязные</b> копятся в тайнике и годятся только для улицы.</p>${li(['Чистыми платят жалованье бойцам, охране и полиции, платят за расширение ресторана или банка, нанимают консильери.', 'За всё остальное (нападения, наём людей, премии, сведения) сначала уходят грязные, а чистые добавляются, только если грязных не хватило.', `Каждую неделю вы платите жалованье: слабому бойцу около ${money(wageOf({ str: 24 }))}, сильному ${money(wageOf({ str: 55, rank: 2 }))} и больше, консильери ${money(RULE.consWage)}. Охранник стоит ${money(RULE.guard)}, начальник полиции на содержании ${money(bribeCost())}.`, 'Если бизнесов больше четырёх, появляются накладные расходы: чем больше точек, тем дороже ими управлять.', 'Если чистых не хватило на расходы, недостачу возьмут из тайника, но розыск немного вырастет. Если и там пусто, жалованье задерживается и все бойцы теряют по 8 лояльности в неделю.'])}`,
   ],
   wash: [
     'Отмывка денег',
@@ -9531,7 +9979,7 @@ const HELP = {
   foes: [
     'Чужие семьи',
     () =>
-      `<p>Бойцы чужих семей тоже ходят на дело: захватывают и взрывают точки, устраивают покушения на ваших людей и друг на друга, а иногда сдают их полиции. Тогда вам решать: откупиться, спрятать своего человека или отдать его. Солдаты слабее всех, капо опаснее, младшие боссы самые сильные. После неудачи они тоже попадают в больницу и под арест.</p>${li(FAM_IDS.map((f) => `<b>${FAMS[f].name}. ${FAMS[f].temper.name}.</b> ${FAMS[f].temper.text}`))}<p>Чужие семьи получают доход с бизнесов и сетей, платят жалованье и содержат охрану. Часть прибыли дон прячет в подвале цитадели, это его казна. На остальное семья нанимает охрану и бойцов, расширяет рестораны и банки и покупает дом побольше, если людям тесно. Взрывайте и отбирайте её точки, и денег станет меньше: сначала уйдёт охрана, потом бойцы.</p><p>Семьи воюют и между собой. Семья, которая захватила весь город, тоже может взять его цитадель вместе с казной. Без цитадели дон больше не копит казну, но его люди продолжают воевать, пока у семьи есть хоть одна точка. Чем больше точек у вас, тем чаще нападают именно на вас, а маленькую семью почти не трогают. Первые три недели на вас никто не нападает. После ваших нападений и покушений семья чаще бьёт именно по вам.</p>`,
+      `<p>Бойцы чужих семей тоже ходят на дело: захватывают и взрывают точки, устраивают покушения на ваших людей и друг на друга. Чем больше у вас бизнесов, тем чаще они нападают и тем больше людей приводят. Иногда они сдают ваших людей полиции. Тогда вам решать: откупиться, спрятать своего человека или отдать его. Солдаты слабее всех, капо опаснее, младшие боссы самые сильные. После неудачи они тоже попадают в больницу и под арест.</p>${li(FAM_IDS.map((f) => `<b>${FAMS[f].name}. ${FAMS[f].temper.name}.</b> ${FAMS[f].temper.text}`))}<p>Чужие семьи получают доход с бизнесов и сетей, платят жалованье и содержат охрану. Часть прибыли дон прячет в подвале цитадели, это его казна. На остальное семья нанимает охрану и бойцов, расширяет рестораны и банки и покупает дом побольше, если людям тесно. Взрывайте и отбирайте её точки, и денег станет меньше: сначала уйдёт охрана, потом бойцы.</p><p>Семьи воюют и между собой. Семья, которая захватила весь город, тоже может взять его цитадель вместе с казной. Без цитадели дон больше не копит казну, но его люди продолжают воевать, пока у семьи есть хоть одна точка. Чем больше точек у вас, тем чаще нападают именно на вас, а маленькую семью почти не трогают. Первые три недели на вас никто не нападает. После ваших нападений и покушений семья чаще бьёт именно по вам.</p>`,
   ],
   heat: [
     'Розыск',
@@ -9546,12 +9994,12 @@ const HELP = {
   police: [
     'Полиция на содержании',
     () =>
-      `<p>В каждом городе можно взять на содержание начальника полиции. Это стоит ${money(RULE.bribe)} чистых денег в неделю. Пока вы платите, он каждую неделю снимает ползвезды розыска. А если ваше нападение в его городе провалится, полиция будет охранять точку только неделю, а не ${weeks(RULE.copWeeks)}. Отказаться можно в любой момент.</p>`,
+      `<p>В каждом городе можно взять на содержание начальника полиции. Это стоит ${money(RULE.bribe)} чистых денег в неделю, а с четвёртой короны репутации вдвое меньше. Пока вы платите, он каждую неделю снимает ползвезды розыска. А если ваше нападение в его городе провалится, полиция будет охранять точку только неделю, а не ${weeks(RULE.copWeeks)}. Отказаться можно в любой момент.</p>`,
   ],
   rep: [
     'Репутация',
     () =>
-      `<p>Репутация показывает, как вас уважают в городе. Она измеряется коронами, их может быть до пяти.</p>${li(['<b>Растёт</b>, когда вы захватываете точки, устраняете врагов, отбиваете нападения и помогаете людям. Больше всего её поднимают падение вражеской цитадели и статья в «Вечернем вестнике».', '<b>Падает</b>, когда ваше нападение провалилось, когда у вас отняли или взорвали точку, когда гибнут ваши люди и когда нечем платить жалованье. Если неделю ни на кого не нападать, о вас понемногу забывают. Нарушенное перемирие стоит целой короны.'])}<p>Что даёт репутация:</p>${li(['Чем она выше, тем реже чужие семьи выбирают вас целью.', 'Приходят более сильные кандидаты.', 'Перемирие стоит дешевле.', 'Без неё не нанять консильери и не назначить младшего босса.'])}`,
+      `<p>Репутация показывает, как вас уважают в городе. Она измеряется коронами, и каждая что-нибудь даёт. Корона считается, когда заполнена целиком.</p><table><tr><th>Корон</th><th>Что даёт</th></tr>${CROWNS.map((x, i) => `<tr${crownNow() > i ? ' class="got"' : ''}><td>${i + 1}</td><td>${x[1]}</td></tr>`).join('')}</table><p>Кроме того, чем выше репутация, тем реже на вас нападают, тем сильнее новые кандидаты и дешевле перемирие.</p>${li(['<b>Растёт</b>, когда вы захватываете точки, устраняете врагов, отбиваете нападения, помогаете людям и вытаскиваете своих из-под ареста с помощью судьи. Цитадель, взятая у её хозяев, приносит целую корону.', '<b>Падает</b>, когда ваше нападение провалилось, когда у вас отняли или взорвали точку, когда ваших людей арестовывают или убивают и когда нечем платить жалованье. Если неделю ни на кого не нападать, о вас понемногу забывают. Потерянная цитадель и нарушенное перемирие стоят целой короны.'])}`,
   ],
   save: [
     'Сохранение',
@@ -10075,6 +10523,7 @@ const U = {
   sub: 'men',
   fam: 'red',
   cand: null,
+  skill: '', // специальность, о которой рассказываем на вкладке «Семья»
   net: '',
   city: 'ny',
   help: 'goal',
@@ -10083,6 +10532,7 @@ const U = {
   hint: null,
   prev: null,
   arm: null,
+  fold: 0, // шаг обучения, подсказка к которому свёрнута
   sheet: false,
   slide: false,
 };
@@ -10284,7 +10734,7 @@ function hud() {
 ${p('money', 'Чистые', money(S.clean), `${signed(e.net)} за неделю`, `class="${S.clean < 0 ? 'bl' : 'cl'}" data-n="clean"`)}
 ${p('wash', 'Грязные', money(S.dirty), `отмоется ${money(e.washed)}`, 'class="di" data-n="dirty"')}
 ${p('heat', 'Розыск', wanted(), heatWords())}
-${p('rep', 'Репутация', crown(), S.rep < 20 ? 'вас почти не знают' : S.rep < 45 ? 'о вас говорят' : S.rep < 75 ? 'вас уважают' : 'вас боятся тронуть')}</div>
+${p('rep', 'Репутация', crown(), S.rep < 20 ? 'вас почти не знают' : S.rep < 45 ? 'о вас говорят' : S.rep < 80 ? 'вас уважают' : 'вас боятся тронуть')}</div>
 ${S.over ? btn('endView', '', S.over.win ? 'К наградам' : 'К итогу', { c: 'gold big' }) : btn('end', '', 'Завершить неделю', { c: 'gold big', t: 'Получить деньги и дать ход другим семьям' })}`;
 }
 const TABS = [
@@ -10320,7 +10770,7 @@ const wanted = (c = '', h = S.heat) => {
   return `<span class="wanted ${c}${n >= RULE.raid ? ' hot' : ''}" role="img" aria-label="${n} ${starWord(n)} из 5" style="--p:${Math.round(h)}%"></span>`;
 };
 const crown = () =>
-  `<span class="wanted crown" role="img" aria-label="${Math.floor(S.rep / 20)} из 5" style="--p:${S.rep}%"></span>`;
+  `<span class="wanted crown" role="img" aria-label="${crownNow()} из 5" style="--p:${Math.min(100, S.rep)}%"></span>`;
 // Как сильно бизнес повышает розыск
 const heatLvl = (t) => KIND[t].heat * 2;
 const heatWord = (t) => {
@@ -10396,7 +10846,7 @@ const defLine = (d) =>
     ...d.notes,
   ].join(' ');
 
-function manChip(m, on, act = 'crew', crew = []) {
+function manChip(m, on, act = 'crew', crew = [], open = false) {
   const no = idle(m),
     t = no
       ? []
@@ -10405,7 +10855,7 @@ function manChip(m, on, act = 'crew', crew = []) {
           .map((x) => tieOf(m.d, x.d))
           .filter(Boolean),
     mood = t.length ? (t.some((x) => x[2] < 0) ? 'te' : 'tf') : '';
-  return `<button type="button" class="man${on ? ' on' : ''}" data-a="${act}" data-v="${m.id}" aria-pressed="${!!on}"${no ? ' disabled' : ''}>${photo(m, { stamp: '' })}<b>${m.nick}</b><span>${no || `Сила ${m.str}`}</span>${specIcons(m)}${mood ? `<i class="mood ${mood}">${TIE_ICON[mood]}${tieSign(mood === 'te' ? -1 : 1)}</i>` : ''}</button>`;
+  return `<button type="button" class="man${on ? ' on' : ''}" data-a="${act}" data-v="${m.id}" aria-pressed="${!!on}"${no && !open ? ' disabled' : ''}>${photo(m, { stamp: '' })}<b>${m.nick}</b><span>${no || `Сила ${m.str}`}</span>${specIcons(m)}${mood ? `<i class="mood ${mood}">${TIE_ICON[mood]}${tieSign(mood === 'te' ? -1 : 1)}</i>` : ''}</button>`;
 }
 function advice(p, what) {
   if (!S.cons)
@@ -10640,6 +11090,23 @@ ${heatPanel(e)}
 }
 
 /* ── семья ── */
+// Все специальности разом: сколько таких людей в семье и каких нет совсем. Нажатие рассказывает, что умеет специалист
+const whoCan = (s) => S.fam.filter((m) => m.specs.includes(s));
+function skillRow(names) {
+  const v = SPECS[U.skill] ? U.skill : '',
+    men = v ? whoCan(v) : [];
+  return `<div class="skills">${SPEC_IDS.map((s) => {
+    const n = whoCan(s).length;
+    return `<button type="button" class="${n ? '' : 'none'}" data-a="skill" data-v="${s}" aria-pressed="${s === v}">${specIcon(s)}<b>${SPECS[s].name}</b><em>${n || 'нет'}</em></button>`;
+  }).join(
+    '',
+  )}</div>${v ? `<p class="skfx"><b>${SPECS[v].name}.</b> ${SPECS[v].fx} ${men.length && !names ? '' : men.length ? `В семье: ${men.map((m) => nm('who:' + m.d, esc(m.nick))).join(', ')}.` : `В семье нет ${SPECS[v].who}.`}</p>` : ''}`;
+}
+const roster = () =>
+  `<section class="panel ros"><h2>Ваши люди</h2>${skillRow()}<div class="men">${famSorted()
+    .map((m) => manChip(m, U.skill && m.specs.includes(U.skill), 'toMan', [], true))
+    .join('')}</div></section>`;
+const famSorted = () => S.fam.slice().sort((a, b) => b.rank - a.rank || b.str - a.str);
 function tabMen() {
   const cands = Object.keys(S.cand).filter((id) => S.nodes[id].o === 'player');
   const sub = `<div class="subs" role="tablist">${[
@@ -10662,10 +11129,11 @@ function tabMen() {
       stop = crowded() ? 'в семье нет места' : purse() < c.price ? 'не хватает денег' : '';
     return (
       sub +
+      `<section class="panel ros"><h2>Кто есть в семье</h2>${skillRow(true)}</section>` +
       `<div class="recr"><ul class="rlist">${cands
         .map((id) => {
           const x = S.cand[id];
-          return `<li><button type="button" data-a="cand" data-v="${id}" aria-pressed="${id === at}">${photo(x, { stamp: '' })}<span><b>${esc(full(x))}</b><em class="does">${x.specs.map((s) => `${specIcon(s)} ${SPECS[s].name}`).join(' ')}</em><em>Сила <b>${x.str}</b> Лояльность <b>${x.loy}</b></em></span><i>${money(x.price)}<small>и ${money(wageOf(x))} в нед.</small></i></button></li>`;
+          return `<li><button type="button" data-a="cand" data-v="${id}" aria-pressed="${id === at}">${photo(x, { stamp: '' })}<span><b>${esc(full(x))}</b><em class="does">${x.specs.map((s) => `${specIcon(s)} ${SPECS[s].name}${whoCan(s).length ? '' : ', <strong>такого у вас нет</strong>'}`).join(' ')}</em><em>Сила <b>${x.str}</b> Лояльность <b>${x.loy}</b></em></span><i>${money(x.price)}<small>и ${money(wageOf(x))} в нед.</small></i></button></li>`;
         })
         .join('')}</ul>
 <article class="paper dos" id="dos">${photo(c, { cls: 'xl', stamp: '' })}<div><h2>${named(c)}</h2><p class="typ">${NODE[at].name}. Ждёт ещё ${weeks(c.left)}.</p><p class="typ">${c.bio}</p><p class="typ mot">«${c.motto}»</p>
@@ -10692,10 +11160,9 @@ function tabMen() {
   }</article>`;
   return (
     sub +
+    roster() +
     `<div class="top2">${cons}${grow}</div>` +
-    `<div class="cards">${S.fam
-      .slice()
-      .sort((a, b) => b.rank - a.rank || b.str - a.str)
+    `<div class="cards">${famSorted()
       .map((m) => {
         const pr = promo(m),
           can = canPromote(m),
@@ -10766,7 +11233,7 @@ const tabNets = () => {
   }).join('');
   const cops = CITIES.map(
     (c) =>
-      `<li class="${S.bribes[c.id] ? 'on' : ''}"><b>${c.chief}</b><span>${c.name}, ${money(RULE.bribe)} в неделю</span>${btn('bribe', c.id, S.bribes[c.id] ? 'Больше не платить' : 'Взять на содержание', { c: S.bribes[c.id] ? '' : 'gold' })}</li>`,
+      `<li class="${S.bribes[c.id] ? 'on' : ''}"><b>${c.chief}</b><span>${c.name}, ${money(bribeCost())} в неделю</span>${btn('bribe', c.id, S.bribes[c.id] ? 'Больше не платить' : 'Взять на содержание', { c: S.bribes[c.id] ? '' : 'gold' })}</li>`,
   ).join('');
   const nets = NET_IDS.map((t) => {
     const n = netCount('player', t),
@@ -10825,15 +11292,17 @@ const bondLines = (b) =>
     )
     .join('');
 const tieName = (k, first) => (k > 0 ? 'Друг' : first ? 'Ненавидит' : 'Его ненавидит');
+// Только связи с теми, кто сейчас в семье или среди кандидатов: остальные ни на что не влияют
+const nearTies = (m) => tiesOf(m.d).filter(([d]) => isNear(d));
 const tieTags = (m) =>
-  tiesOf(m.d)
+  nearTies(m)
     .map(([d, k, why, first]) => {
       const c = k > 0 ? 'tf' : 'te';
-      return `<span class="tag ${c}" data-tip="${why} В одном отряде сила ${tieSign(k)}" tabindex="0">${TIE_ICON[c]}${tieName(k, first)}: ${esc(nickOf(d))}</span>`;
+      return `<span class="tag ${c}" data-tip="${why} В одном отряде сила ${tieSign(k)}" tabindex="0">${TIE_ICON[c]}${tieName(k, first)}: ${linkDeck(d)}</span>`;
     })
     .join('');
 const tieLine = (m) =>
-  tiesOf(m.d)
+  nearTies(m)
     .map(
       ([d, k, why, first]) =>
         `<p class="ties"><b class="${k > 0 ? 'tf' : 'te'}">${tieName(k, first)}:</b> ${linkDeck(d)}. ${why} В одном отряде сила ${tieSign(k)}.</p>`,
@@ -10889,7 +11358,7 @@ const MODAL = {
     win(
       'menu',
       'Меню',
-      `<div class="menu">${btn('close', '', 'Вернуться к игре', { c: 'gold' })}${btn('save', '', 'Сохранить игру')}${btn('load', '', 'Загрузить игру')}${btn('restart', '', U.arm === 'restart' ? 'Точно начать заново?' : 'Новая игра', { c: 'red' })}${btn('stats', 'sum', 'История партии')}${btn('tutor', '', 'Пройти обучение')}${canFull() ? btn('full', '', fullWord()) : ''}${Cloud.ready ? '<p class="mut">Партия сохраняется сама после каждого хода.</p>' : ''}<h3>Звук</h3>${mixer()}${give()}<p class="mut">Версия ${VERSION}</p></div>`,
+      `<div class="menu">${btn('close', '', 'Вернуться к игре', { c: 'gold' })}${langs()}${btn('save', '', 'Сохранить игру')}${btn('load', '', 'Загрузить игру')}${btn('restart', '', U.arm === 'restart' ? 'Точно начать заново?' : 'Новая игра', { c: 'red' })}${btn('stats', 'sum', 'История партии')}${btn('tutor', '', 'Пройти обучение')}${btn('home', '', 'На начальный экран')}${canFull() ? btn('full', '', fullWord()) : ''}${Cloud.ready ? '<p class="mut">Партия сохраняется сама после каждого хода.</p>' : ''}<h3>Звук</h3>${mixer()}${give()}<p class="mut">Версия ${VERSION}</p></div>`,
       { c: 'small' },
     ),
   save: () =>
@@ -11200,6 +11669,12 @@ const openFort = () => NODES.find((n) => n.type === 'compound' && S.nodes[n.id].
 // Подсказки Луиджи: когда сказать, что сказать и куда ведёт кнопка «Показать»
 const HINTS = [
   [
+    'big',
+    () => venues('player').length >= RULE.pressAt[0] && FAM_IDS.some((f) => S.dons[f].alive),
+    'Дон, половина всех точек уже наша, и чужим семьям это не даёт спать. Теперь они полезут на нас целыми отрядами. Проверьте, хватает ли охраны.',
+    'map',
+  ],
+  [
     'ties',
     () => foe2(),
     () => `${nickOf(foe2()[0])} и ${nickOf(foe2()[1])} не ладят. Лучше не посылать их на дело вместе.`,
@@ -11295,6 +11770,14 @@ function guide() {
   if (U.title || U.fx || S.over) return '';
   const T = S.tut > 0 && TUT[S.tut],
     hid = busyUi();
+  if (T && !hid && U.fold === S.tut)
+    return `<button type="button" class="bub mini" data-a="tutBack">${photo(LUIGI, { stamp: '' })}<span><b>Луиджи</b>Что нужно сделать?</span></button>`;
+  if (T && !hid && U.arm === 'skip')
+    return bubble(
+      'Точно пропустить обучение, Дон? Если запутаетесь, все правила есть в справочнике.',
+      `${btn('tutSkip', '', 'Да, пропустить')}${btn('tutStay', '', 'Нет, продолжим', { c: 'gold' })}`,
+      `Шаг ${S.tut} из ${TUT.length - 1}`,
+    );
   if (T && !hid)
     return bubble(
       T.t
@@ -11302,13 +11785,13 @@ function guide() {
         .replace('{ваша}', S.you.last)
         .replace('{точка}', place(NODE.ny_2))
         .replace('{всего}', { 3: 'трёх', 4: 'четырёх', 5: 'пяти' }[netSize('prostitution')]),
-      `${T.b ? btn('tutNext', '', T.b, { c: 'gold' }) : ''}${T.tab && U.tab !== T.tab ? btn('tab', T.tab, 'Показать', { c: 'gold' }) : ''}${S.tut < TUT.length - 1 ? btn('tutSkip', '', 'Пропустить обучение', { c: 'thin' }) : ''}`,
+      `${T.b ? btn('tutNext', '', T.b, { c: 'gold' }) : btn('tutOk', '', 'Понятно', { c: 'gold' })}${T.tab && U.tab !== T.tab ? btn('tab', T.tab, 'Показать') : ''}${S.tut < TUT.length - 1 ? '<button type="button" class="skip" data-a="tutAsk">Пропустить обучение</button>' : ''}`,
       `Шаг ${S.tut} из ${TUT.length - 1}`,
     );
   if (U.hint && !hid)
     return bubble(
       withIcons(U.hint.t),
-      `${U.hint.go ? btn('hintGo', U.hint.go, 'Показать', { c: 'gold' }) : ''}${btn('hintOk', '', 'Понял', { c: U.hint.go ? '' : 'gold' })}`,
+      `${U.hint.go ? btn('hintGo', U.hint.go, 'Показать', { c: 'gold' }) : ''}${btn('hintOk', '', 'Понятно', { c: U.hint.go ? '' : 'gold' })}`,
       '',
     );
   return '';
@@ -11318,7 +11801,9 @@ const bubble = (t, b, s) =>
 function tutorTick() {
   if (U.title || U.fx || S.over) return;
   let g = 0;
+  const was = S.tut;
   while (S.tut > 0 && TUT[S.tut] && TUT[S.tut].ok && TUT[S.tut].ok() && g++ < 12) S.tut++;
+  if (was !== S.tut && U.arm === 'skip') U.arm = null;
   if (!S.tut && !U.hint && !busyUi()) {
     const h = HINTS.find(([k, ok]) => !S.hints[k] && ok());
     if (h) {
@@ -11348,7 +11833,7 @@ const VIEW = { map: tabMap, desk: tabDesk, men: tabMen, foes: tabFoes, nets: tab
 // Место на вкладке: прокрутка страницы и списков, раскрытые строки
 const START = {
   map: { city: 'ny', net: '' },
-  men: { sub: 'men', cand: null },
+  men: { sub: 'men', cand: null, skill: '' },
   foes: { fam: 'red' },
   help: { help: 'goal' },
 };
@@ -11373,6 +11858,15 @@ function putBack(p) {
   page().scrollTop = p.page;
   $('app').scrollTop = p.app;
 }
+// На начальном экране есть партия, которую новая игра сотрёт
+const goes = () => (U.started && !S.over) || !!(!U.started && Cloud.found && !Cloud.found.ended);
+const langs = () =>
+  `<div class="langs" role="group">${Object.entries(Lang.names)
+    .map(
+      ([k, t]) =>
+        `<button type="button" lang="${k}" data-a="lang" data-v="${k}" aria-pressed="${k === LANG}">${t}</button>`,
+    )
+    .join('')}</div>`;
 function render() {
   if (!S || Lang.now !== LANG) return; // после смены языка рисует другая сборка
   const left = !U.title && U.shown && U.shown !== U.tab;
@@ -11386,16 +11880,7 @@ function render() {
   set(
     'title',
     U.title
-      ? `${titleArt()}${fullBtn()}<div class="tmenu"><h1>Взгляд Дона</h1><p>1958 год. Три семьи делят Нью-Йорк, Флориду и Кубу. Четвёртая только что села за стол.</p>${U.started ? btn('resume', '', 'Продолжить', { c: 'gold big' }) : Cloud.found ? btn('cloud', '', Cloud.found.ended || 'Продолжить', { c: Cloud.found.ended ? 'big' : 'gold big', sub: `${esc(Cloud.found.name)}, неделя ${+Cloud.found.week || 1}` }) : ''}${btn('fresh', '', 'Новая игра', { c: U.started || (Cloud.found && !Cloud.found.ended) ? 'big' : 'gold big' })}${btn('load', '', 'Загрузить игру', { c: 'big' })}${btn('help', 'goal', 'Как играть', { c: 'big' })}${
-          U.started
-            ? ''
-            : `<div class="langs" role="group">${Object.entries(Lang.names)
-                .map(
-                  ([k, t]) =>
-                    `<button type="button" lang="${k}" data-a="lang" data-v="${k}" aria-pressed="${k === LANG}">${t}</button>`,
-                )
-                .join('')}</div>`
-        }${give()}<p class="ver">Версия ${VERSION}</p></div>`
+      ? `${titleArt(narrow())}${fullBtn()}<div class="tmenu"><h1>Взгляд Дона</h1><p>1958 год. Три семьи делят Нью-Йорк, Флориду и Кубу. Четвёртая только что села за стол.</p>${U.started ? btn('resume', '', 'Продолжить', { c: 'gold big' }) : Cloud.found ? btn('cloud', '', Cloud.found.ended || 'Продолжить', { c: Cloud.found.ended ? 'big' : 'gold big', sub: `${esc(Cloud.found.name)}, неделя ${+Cloud.found.week || 1}` }) : ''}${goes() ? btn('restart', '', U.arm === 'restart' ? 'Точно начать заново?' : 'Новая игра', { c: 'big' }) : btn('fresh', '', 'Новая игра', { c: 'gold big' })}${btn('load', '', 'Загрузить игру', { c: 'big' })}${btn('help', 'goal', 'Как играть', { c: 'big' })}${langs()}${give()}<p class="ver">Версия ${VERSION}</p></div>`
       : '',
   );
   const f = $('hud');
@@ -11669,6 +12154,13 @@ const A = {
     U.look = k === 'don' ? '.don' : '#card-' + id;
     Snd.play('paper');
   },
+  skill(v) {
+    U.skill = U.skill === v ? '' : v;
+  },
+  toMan(v) {
+    U.look = '#card-' + v;
+    Snd.play('paper');
+  },
   goCand(v) {
     U.peek = null;
     U.cand = v;
@@ -11933,7 +12425,21 @@ const A = {
   tutNext() {
     S.tut = S.tut >= TUT.length - 1 ? 0 : S.tut + 1;
   },
+  // «Понятно» сворачивает подсказку, пока игрок делает то, о чём просят
+  tutOk() {
+    U.fold = S.tut;
+  },
+  tutBack() {
+    U.fold = 0;
+  },
+  tutAsk() {
+    U.arm = 'skip';
+  },
+  tutStay() {
+    U.arm = null;
+  },
   tutSkip() {
+    U.arm = null;
     S.tut = 0;
     toast('Всё, что нужно знать, есть в справочнике');
   },
@@ -12034,12 +12540,21 @@ const A = {
     U.msg = '';
     setModal({ k: 'name', d: { ...S.you } });
   },
+  // Начатая партия переводится и открывается на том же месте
   lang(v) {
-    if (v === LANG || !GAME[v] || U.started) return;
+    if (v === LANG || !GAME[v]) return;
     if (Lang.own()) Lang.put({ lang: v });
     else if (Cloud.pref) Cloud.pref.set({ lang: v }).catch(() => {});
     Lang.asked = true;
-    Lang.go(v);
+    if (!U.started) return Lang.go(v);
+    const { title, tab, sel, sub, fam, city, net } = U;
+    Lang.go(v, Lang.turn(packSave(), v), { title, tab, sel, sub, fam, city, net });
+  },
+  home() {
+    Cloud.touch(true);
+    U.modal = null;
+    U.sheet = false;
+    U.title = true;
   },
   saveFile() {
     saveFile();
@@ -12069,6 +12584,7 @@ const A = {
 function newTutor() {
   if (S.week === 1 && !S.stats.ops) {
     S.tut = 1;
+    U.fold = 0;
     U.modal = null;
     U.picked = null;
   } else {
@@ -12098,6 +12614,7 @@ function begin() {
     picked: null,
     spot: '',
     arm: null,
+    fold: 0,
     msg: '',
   });
   // после просмотра оконченной партии кнопки выключены: рисуем экраны заново
@@ -12108,11 +12625,17 @@ function begin() {
   toStart();
   Snd.ambient();
 }
-function tryLoad(t) {
-  // сохранение на другом языке открывает та сборка, в которой его записали
-  if (Lang.of(t) !== LANG) return Lang.go(Lang.of(t), t);
+// Партия с другого языка переводится на тот, на котором сейчас идёт игра
+const here = (t) => {
   try {
-    loadSave(t);
+    return Lang.turn(t, LANG);
+  } catch {
+    return t; // файл испорчен, об этом скажет загрузка
+  }
+};
+function tryLoad(t) {
+  try {
+    loadSave(here(t));
     begin();
     toast('Игра загружена');
   } catch (e) {
@@ -12279,6 +12802,8 @@ function run(el) {
   if (U.look) {
     const i = document.querySelector(U.look);
     if (i) i.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    if (i && U.look.startsWith('#card-') && !calm())
+      i.animate([{ boxShadow: '0 0 0 4px #e2b866' }, { boxShadow: '0 0 0 4px #e2b86600' }], 1800);
     U.look = '';
   }
 }
@@ -12421,6 +12946,7 @@ addEventListener('resize', () => {
 
 /* ── автосохранение. На claude.ai партия лежит в личной ячейке игрока, в приложении для Android в памяти приложения (DonApp),
    на своём сайте в памяти браузера (donStore, его задаёт страница сайта). В скачанном файле хранилища нет ── */
+const OTHER = LANG === 'ru' ? 'en' : 'ru';
 const Cloud = {
   doc: null,
   ready: false, // хранилище ответило, что в нём лежит. До этого ничего не пишем, чтобы не стереть старую партию
@@ -12428,16 +12954,49 @@ const Cloud = {
   last: '',
   timer: 0,
   busy: false,
+  slot: {}, // что лежит в обеих ячейках: у каждого языка своя
+  put: null, // записывает ячейку другого языка
+  // Приметы партии: по ним видно, что в обеих ячейках одна и та же игра на разных языках
+  sign(d) {
+    try {
+      const j = JSON.parse(d.text);
+      return Object.values(j.state.world)
+        .map((w) => (w && w.seed) || '')
+        .join();
+    } catch {
+      return '';
+    }
+  },
+  // Какую партию предложить: свою, а если она с другого языка новее или своей нет, то её
+  choose() {
+    const a = this.slot[LANG],
+      b = this.slot[OTHER],
+      own = this.live(a),
+      alt = this.live(b),
+      d = !alt || (own && !(this.sign(a) === this.sign(b) && String(alt.at) > String(own.at))) ? own : alt;
+    return d && Lang.of(d.text) !== LANG ? { ...d, name: Lang.tr(String(d.name || ''), LANG) } : d;
+  },
+  // Партия сменила язык, а в этой ячейке лежит совсем другая игра: она переезжает на освободившееся место
+  async settle(text) {
+    const a = this.slot[LANG],
+      b = this.slot[OTHER],
+      me = this.sign({ text });
+    this.settled = true;
+    const own = this.live(a);
+    if (own && !own.ended && this.put && this.sign(a) !== me && this.sign(b) === me) await this.put(a);
+  },
   async start() {
     const own = window.DonApp || window.donStore;
     if (own) {
       this.doc = {
         async set(d) {
-          Lang.put({ [LANG]: d, lang: LANG });
+          Lang.put({ [LANG]: d, lang: Lang.now });
         },
       };
+      this.put = async (d) => Lang.put({ [OTHER]: d });
+      this.slot = Lang.box();
       this.ready = true;
-      this.found = this.live(Lang.box()[LANG]);
+      this.found = this.choose();
       return render();
     }
     if (!window.claude || !window.claude.use) return;
@@ -12466,13 +13025,23 @@ const Cloud = {
           want = p ? p.lang : LANG === 'en' && (await ask(at('auto'))) ? 'ru' : LANG;
         if (want !== LANG && GAME[want] && !U.started && Lang.now === LANG) return Lang.go(want);
       }
-      this.doc = at(LANG === 'ru' ? 'auto' : 'auto-en');
+      // прежняя сборка ещё может дописывать партию
+      if (Lang.tail) await Promise.race([Lang.tail, new Promise((ok) => setTimeout(ok, 4000))]);
+      if (Lang.now !== LANG) return;
+      const key = (k) => at(k === 'ru' ? 'auto' : 'auto-en'),
+        far = ask(key(OTHER));
+      this.put = (d) => key(OTHER).set(d);
+      this.doc = key(LANG);
+      let got = false;
       const stop = this.doc.onSnapshot(
-        (snap) => {
-          if (snap.metadata.fromCache || this.ready) return;
-          this.ready = true;
-          this.found = this.live(snap.exists && snap.data());
+        async (snap) => {
+          if (snap.metadata.fromCache || got) return;
+          got = true;
           setTimeout(() => stop(), 0);
+          this.slot = { [LANG]: snap.exists ? snap.data() : null, [OTHER]: await far };
+          if (Lang.now !== LANG) return;
+          this.ready = true;
+          this.found = this.choose();
           render();
           if (U.started) this.touch();
         },
@@ -12507,6 +13076,7 @@ const Cloud = {
     if (window.claude && new Blob([text]).size > 240000) text = text.replace(/"data:image[^"]*"/g, 'null');
     this.busy = true;
     try {
+      if (!this.settled) await this.settle(text);
       await this.doc.set({ text, name: youName(), week: S.week, over: !!S.over, at: new Date().toISOString() });
       this.last = whole;
       this.found = null;
@@ -12549,13 +13119,18 @@ if (hot && hot.ready)
     render();
   });
 if (Lang.snd) Object.assign(Snd, Lang.snd);
-Lang.open = (t) => {
+Lang.open = (t, view) => {
   U.modal = { k: 'load' }; // не откроется, значит ошибка будет видна в этом окне
   tryLoad(t);
+  if (!view || !U.started) return;
+  Object.assign(U, view, { modal: view.title || S.over ? null : { k: 'menu' } });
+  toast('Язык изменён');
+  render();
+  Cloud.touch(true); // сразу запоминаем партию на новом языке
 };
 Lang.stop = () => {
   clearTimeout(Cloud.timer);
-  if (Cloud.ready && U.started) Cloud.write();
+  Lang.tail = Cloud.ready && U.started ? Cloud.write() : null;
   Cloud.ready = false;
   Lang.snd = { vol: Snd.vol, mute: Snd.mute };
   if (Snd.ctx) Snd.ctx.close().catch(() => {});
@@ -12568,7 +13143,7 @@ GAME.en = (addEventListener) => {
 
 const LANG = 'en';
 const AUTHOR = 'https://enifimov.itch.io/dons-view/purchase';
-const VERSION = '1.39';
+const VERSION = '1.45';
 const CITIES = [
   { id: 'ny', name: 'New York', at: 'in New York', cx: 210, x: 40, fam: 'red', chief: 'Captain O’Hara' },
   { id: 'fl', name: 'Florida', at: 'in Florida', cx: 600, x: 430, fam: 'violet', chief: 'Sheriff Pruitt' },
@@ -13916,7 +14491,7 @@ const OFFICIALS = {
     role: 'Judge',
     seed: 981,
     look: { hat: 0, face: 2, hair: 5, glass: 1, mus: 4, age: 1, coat: 7 },
-    give: 'Removes two wanted stars and frees your arrested men',
+    give: 'Removes two wanted stars and frees your arrested men, which raises your reputation',
     need: '',
     tasks: [
       [
@@ -14138,7 +14713,7 @@ const OFFICIALS = {
     role: 'Editor of the Evening Herald',
     seed: 748,
     look: { hat: 3, face: 3, hair: 4, glass: 1, mus: 0, age: 0, coat: 1 },
-    give: 'Writes a good article about you: +1 crown of reputation',
+    give: 'Writes a good article about you, and your reputation goes up a little',
     need: '',
     tasks: [
       [
@@ -14283,6 +14858,17 @@ const OFFICIALS = {
   },
 };
 const OFF_IDS = Object.keys(OFFICIALS);
+const CROWNS = [
+  ['The first', 'You can invite a consigliere and move to the house behind the restaurant.'],
+  ['The second', 'You can name an underboss and take a floor in the hotel.'],
+  ['The third', 'You can buy the country estate.'],
+  [
+    'The fourth',
+    'Police chiefs on your payroll charge half as much.',
+    'We’ve lost our fourth crown. The police chiefs want full price again.',
+  ],
+  ['The fifth', 'All your businesses bring in 10% more.', 'We’ve lost our fifth crown. Our businesses are back to their usual income.'],
+];
 const PRESS = {
   prostitution: {
     take: [
@@ -14489,7 +15075,7 @@ const CITY_NEWS = [
   ],
   ['Street Sweepers Strike', 'It lasted half a day. By lunchtime it was clear who runs this city.'],
   ['A Lecture on Honesty', 'It filled the hall. Afterwards the lecturer could not find his wallet.'],
-  ['Wedding on a Ferry', 'The bride said “I do” as the ferry left the pier. By then the groom had already jumped.'],
+  ['Wedding on a Ferry', 'The ferry left early and took the bride without the groom. The ceremony has been moved to the return trip.'],
   ['Heat at the Theater', 'In the third act Hamlet asked for a glass of water. He got a standing ovation.'],
   ['Library Gets Its Book Back', 'It was borrowed forty years ago. The fine was not worked out, so as not to frighten the reader.'],
   ['Parrot Gives Evidence', 'The bird keeps repeating the same address. A detective went to check and came back with a pizza.'],
@@ -14503,8 +15089,8 @@ const ADS = [
   'Chess partner wanted. The last one left without saying goodbye.',
   'Concrete around the clock. Night delivery at half price.',
   'Boat for sale. Fast, quiet, number painted over.',
-  'Room to let, overlooking the precinct. For people with strong nerves.',
-  'Piano tuner. I pay no attention to what is brought in inside the piano.',
+  'Room for rent with a view of the police station. Suits a tenant with strong nerves.',
+  'Piano movers. We never ask what’s inside.',
   'Will buy an alibi for Tuesday evening. Must be cheap.',
   'Salvatore’s Barbershop. The chairs now face the door.',
   'Pastry shop seeks apprentice. Ability to keep quiet is a plus.',
@@ -14707,11 +15293,11 @@ function cityBack(c) {
   }[c.id];
   return `<clipPath id="cl-${c.id}"><rect x="${x}" y="30" width="340" height="506" rx="6"/></clipPath><g clip-path="url(#cl-${c.id})"><rect x="${x}" y="30" width="340" height="506" fill="url(#sky-${c.id})"/><g stroke="#fff" stroke-opacity=".045" fill="none"><path d="M${x} 190H${x + 340}M${x} 300H${x + 340}M${x} 415H${x + 340}M${x + 170} 90V536M${x + 52} 90V536M${x + 288} 90V536" stroke-width="9"/><path d="M${x} 190H${x + 340}M${x} 300H${x + 340}M${x} 415H${x + 340}M${x + 170} 90V536" stroke-dasharray="7 8" stroke-opacity=".12"/></g>${land}</g><rect x="${x}" y="30" width="340" height="506" rx="6" fill="none" stroke="#5B4A2E" stroke-width="2"/><rect x="${x + 4}" y="34" width="332" height="498" rx="4" fill="none" stroke="#C39A54" stroke-opacity=".22"/>`;
 }
-function titleArt() {
+function titleArt(phone) {
   const slats = [...Array(17)]
     .map((_, i) => `<rect x="520" y="${96 + i * 27}" width="560" height="9" fill="#0A0806"/>`)
     .join('');
-  return `<svg class="tart" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tn" y2="1" x2="0"><stop stop-color="#1B2A3E"/><stop offset=".62" stop-color="#5A4A48"/><stop offset="1" stop-color="#C07A3C"/></linearGradient><radialGradient id="tl"><stop stop-color="#FFD98A" stop-opacity=".85"/><stop offset=".35" stop-color="#E09A3E" stop-opacity=".34"/><stop offset="1" stop-color="#E09A3E" stop-opacity="0"/></radialGradient><linearGradient id="tw" x2="0" y2="1"><stop stop-color="#1A120C"/><stop offset="1" stop-color="#0A0705"/></linearGradient><linearGradient id="td" x2="0" y2="1"><stop stop-color="#5A3820"/><stop offset=".12" stop-color="#3A2314"/><stop offset="1" stop-color="#140B06"/></linearGradient></defs>
+  return `<svg class="tart" viewBox="${phone ? '480 136 640 630' : '0 0 1600 900'}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tn" y2="1" x2="0"><stop stop-color="#1B2A3E"/><stop offset=".62" stop-color="#5A4A48"/><stop offset="1" stop-color="#C07A3C"/></linearGradient><radialGradient id="tl"><stop stop-color="#FFD98A" stop-opacity=".85"/><stop offset=".35" stop-color="#E09A3E" stop-opacity=".34"/><stop offset="1" stop-color="#E09A3E" stop-opacity="0"/></radialGradient><linearGradient id="tw" x2="0" y2="1"><stop stop-color="#1A120C"/><stop offset="1" stop-color="#0A0705"/></linearGradient><linearGradient id="td" x2="0" y2="1"><stop stop-color="#5A3820"/><stop offset=".12" stop-color="#3A2314"/><stop offset="1" stop-color="#140B06"/></linearGradient></defs>
 <rect width="1600" height="900" fill="url(#tw)"/>${[...Array(12)].map((_, i) => `<path d="M${i * 140} 0V640" stroke="#000" stroke-opacity=".35" stroke-width="3"/>`).join('')}
 <rect x="500" y="70" width="600" height="500" fill="#2A1A0F"/><rect x="520" y="90" width="560" height="460" fill="url(#tn)"/><circle cx="960" cy="190" r="34" fill="#F1E3C4" opacity=".85"/>
 ${skyline(520, 560, 552, 90, 300, 77, '#2A2A35')}${skyline(520, 560, 552, 40, 190, 19, '#14141C', '#FFC765')}<g class="rain">${[
@@ -15086,6 +15672,8 @@ function renameCons(d) {
   S.log.forEach((x) => (x.t = x.t.split(was).join(S.cons.me.name)));
   return '';
 }
+const crownNow = () => Math.min(5, Math.floor(S.rep / 20));
+const bribeCost = () => (crownNow() >= RULE.bribeCrown ? RULE.bribe / 2 : RULE.bribe);
 const signed = (n) => (n >= 0 ? '+' : '') + money(n);
 const plural = (n, a, b, c) => {
   const x = Math.abs(n) % 100,
@@ -15116,6 +15704,8 @@ const RULE = {
   hit: 800,
   intel: 1500,
   crew: 3,
+  pressAt: [20, 22, 24],
+  foeSure: 0.6,
   crewAssault: 5,
   consCost: 2000,
   consWeek: 4,
@@ -15146,7 +15736,24 @@ const RULE = {
   sulkStep: 0.012,
   bonus: 10,
   bonusWeeks: 4,
-  rep: { take: 2, kill: 4, fort: 12, fail: 2, lost: 4, blown: 2, dead: 3, fire: 4, debt: 5, idle: 2 },
+  rep: {
+    take: 1.5,
+    kill: 4,
+    fort: 20,
+    fail: 2,
+    lost: 3,
+    blown: 2,
+    dead: 5,
+    fire: 4,
+    debt: 5,
+    idle: 2,
+    jail: 4,
+    press: 5,
+  },
+  repMax: 110,
+  bribeCrown: 4,
+  richCrown: 5,
+  richMore: 0.1,
   favorPro: 2,
   favorHard: 1.25,
   friends: 0.15,
@@ -15236,6 +15843,7 @@ const tiesOf = (d) =>
       (WHY[t[3]] || [''])[t[0] === d ? 0 : WHY[t[3]].length - 1],
       t[0] === d,
     ]);
+const isNear = (d) => S.fam.some((m) => m.d === d) || Object.values(S.cand).some((m) => m.d === d);
 const cutTies = (d) => {
   S.ties = S.ties.filter((t) => t[0] !== d && t[1] !== d);
 };
@@ -15264,7 +15872,8 @@ function income(n) {
   const st = S.nodes[n.id],
     k = KIND[n.type];
   if (st.shut || !k.rev) return 0;
-  return Math.round(k.rev * (NETS[n.type] && netOn(st.o, n.type) ? netMult(n.type) : 1));
+  const more = st.o === 'player' && crownNow() >= RULE.richCrown ? 1 + RULE.richMore : 1;
+  return Math.round(k.rev * (NETS[n.type] && netOn(st.o, n.type) ? netMult(n.type) : 1) * more);
 }
 const frontCap = (id) => (S.nodes[id].shut ? 0 : RULE.frontCap + S.nodes[id].lvl * RULE.frontUp);
 function econ(o = 'player') {
@@ -15294,7 +15903,7 @@ function econ(o = 'player') {
     (you && S.cons ? RULE.consWage : 0);
   e.guardPay = (e.guards - e.free) * guardPay(o);
   e.bribes = you ? CITIES.filter((c) => S.bribes[c.id]).length : 0;
-  e.bribePay = e.bribes * RULE.bribe;
+  e.bribePay = e.bribes * bribeCost();
   const x = Math.max(0, e.venues - 4);
   e.over = Math.floor(x * 180 + Math.pow(x, 1.35) * 45);
   e.cost = e.wages + e.guardPay + e.bribePay + e.over;
@@ -15732,7 +16341,7 @@ const heatUp = (n) => {
   S.heat = clamp(S.heat + n, 0, 100);
 };
 const repUp = (n) => {
-  S.rep = clamp(S.rep + n, 0, 100);
+  S.rep = clamp(S.rep + n, 0, RULE.repMax);
 };
 function provoke(f, n) {
   const D = S.dons[f];
@@ -16173,7 +16782,8 @@ const DO = {
             x.st = 'ok';
             x.t = 0;
           });
-          return `Two wanted stars removed.${w.length ? ` Released: ${w.map((x) => x.nick).join(', ')}.` : ''}`;
+          repUp(RULE.rep.jail * w.length);
+          return `Two wanted stars removed.${w.length ? ` Released: ${w.map((x) => x.nick).join(', ')}. Everyone can see that you stand by your own. Your reputation has gone up.` : ''}`;
         },
         port: () => {
           const a = Math.min(5000, Math.max(0, S.dirty));
@@ -16190,12 +16800,12 @@ const DO = {
           return `${place(NODE[target])}: closed for 3 weeks.`;
         },
         editor: () => {
-          repUp(20);
+          repUp(RULE.rep.press);
           news(5, [
             'A Man With a Big Heart',
             'Our reporter spent an evening at Luigi’s restaurant and found kindness, generosity and excellent pasta.',
           ]);
-          return 'A crown of reputation is yours.';
+          return 'You got a good write-up. Your reputation has gone up a little.';
         },
         union: () => {
           owned('player').forEach((n) => {
@@ -16358,7 +16968,8 @@ function rivalTurn(f) {
     F = FAMS[f],
     T = F.temper;
   if (!D.alive) return;
-  const mine = () => venues(f);
+  const mine = () => venues(f),
+    press = RULE.pressAt.filter((n) => venues('player').length >= n).length;
   const e = econ(f),
     men = S.foes.filter((x) => x.f === f),
     room = SIZES[D.size].slots;
@@ -16382,12 +16993,25 @@ function rivalTurn(f) {
     }
   }
   const buy = (price, spare = 0) => D.cash >= price + spare && ((D.cash -= price), true);
+  const pay = (price) => {
+    const take = Math.max(0, price - D.cash);
+    if (take > (press ? Math.max(0, D.vault - D.nest) : 0)) return false;
+    D.vault -= take;
+    D.cash = Math.max(0, D.cash + take - price);
+    return true;
+  };
   const cap = Math.min(8, 4 + Math.floor(S.week / 7));
   if (mine().length && e.net > 0 && rnd() < (T.guard || 0.45)) {
     const w = owned(f).filter((n) => S.nodes[n.id].g < (n.type === 'compound' ? 9 : cap));
-    if (w.length && buy(RULE.guardHire)) S.nodes[pick(w).id].g++;
+    if (w.length && pay(RULE.guardHire)) S.nodes[pick(w).id].g++;
   }
-  if (men.length < roomOf(f) && e.net > 400 && mine().length >= 2 && rnd() < 0.14 * (T.recruit || 1) && buy(900, 500)) {
+  if (
+    men.length < roomOf(f) &&
+    e.net > 400 &&
+    mine().length >= 2 &&
+    rnd() < 0.14 * (T.recruit || 1) &&
+    (press ? pay(900) : buy(900, 500))
+  ) {
     const x = newFoe(f, 1);
     if (x) say('Enemies', `The ${F.name} family has taken on a new man they call ${x.nick}.`);
   }
@@ -16462,24 +17086,26 @@ function rivalTurn(f) {
       return;
     }
   }
-  let acts = S.week < 9 ? 1 : 2 + (D.size > 1 ? 1 : 0);
+  let acts = S.week < 9 ? 1 : 2 + (D.size > 1 ? 1 : 0) + press;
   const go =
-    (0.17 + Math.min(0.13, S.week * 0.006) + D.anger * 0.02) *
+    (0.17 + Math.min(0.13, S.week * 0.006) + D.anger * 0.02 + press * 0.08) *
     (T.go || 1) *
     clamp(0.25 + venues('player').length * 0.12, 0.45, 2.2);
+  const gone = new Set();
   crewOf(f)
     .sort(() => rnd() - 0.5)
     .forEach((e) => {
-      if (!acts || e.st !== 'ok' || rnd() > go) return;
+      if (!acts || e.st !== 'ok' || gone.has(e) || rnd() > go) return;
       const W = T.w,
         x = rnd() * (W.cap + W.bomb + W.hit),
         op = x < W.cap ? 'cap' : x < W.cap + W.bomb ? 'bomb' : 'hit';
-      if (!buy({ cap: RULE.capture, bomb: RULE.sabotage, hit: RULE.hit }[op])) return;
+      if (!pay({ cap: RULE.capture, bomb: RULE.sabotage, hit: RULE.hit }[op])) return;
       acts--;
       const hostile = (o) => (o === 'player' ? !D.truce && S.week > 3 : o !== f);
       const mood = (1.25 - S.rep / 140 + D.anger * 0.3) * clamp(0.1 + venues('player').length * 0.13, 0.4, 1.9);
-      const power =
+      const power = (mates = []) =>
         (e.str * 1.3 +
+          mates.reduce((a, x) => a + x.str, 0) +
           Math.min(18, S.week) +
           (op === 'bomb' ? (e.specs.includes('bomb') ? 12 : 0) + (netOn(f, 'arms') ? 8 : 0) : 0)) *
         attackMul(f);
@@ -16541,18 +17167,27 @@ function rivalTurn(f) {
       const was = S.nodes[n.id].o,
         st = S.nodes[n.id],
         you = was === 'player';
-      if (
-        rnd() <
-        winChance(
-          power,
-          defence(n.id, {
-            stealth: op === 'bomb',
-            fire: e.specs.includes('arson'),
-            ram: op !== 'bomb' && e.specs.includes('bomb'),
-          }).d,
-        )
-      ) {
-        e.str = Math.min(66, e.str + 1);
+      const mates = [],
+        chance = () => {
+          const has = (s) => [e, ...mates].some((x) => x.specs.includes(s));
+          return winChance(
+            power(mates),
+            defence(n.id, {
+              stealth: op === 'bomb',
+              fire: has('arson'),
+              ram: op !== 'bomb' && has('bomb'),
+            }).d,
+          );
+        };
+      gone.add(e);
+      for (const x of crewOf(f).sort((a, b) => b.str - a.str)) {
+        if (mates.length >= Math.min(2, press) || chance() >= RULE.foeSure) break;
+        if (gone.has(x)) continue;
+        mates.push(x);
+        gone.add(x);
+      }
+      if (rnd() < chance()) {
+        [e, ...mates].forEach((x) => (x.str = Math.min(66, x.str + 1)));
         if (op === 'cap') {
           takeVenue(n.id, f, 2);
           if (you) repUp(-RULE.rep.lost);
@@ -16586,7 +17221,7 @@ function rivalTurn(f) {
           );
         }
       } else {
-        foeFail(e);
+        [e, ...mates].forEach(foeFail);
         if (you) {
           repUp(1);
           if (rnd() < 0.4) st.g = Math.max(0, st.g - 1);
@@ -16834,10 +17469,11 @@ function eventView() {
               say('Police', `${m.nick} left through the kitchen. The police realized they had been fooled, and your heat rose by a star.`);
             },
           ),
-          o('Hand him over to the police', 'He will spend 3 weeks under arrest, his loyalty −10', () => {
+          o('Hand him over to the police', 'He will spend 3 weeks under arrest, his loyalty −10, your reputation will drop', () => {
             jail(m, 3);
+            repUp(-RULE.rep.jail);
             m.loy = clamp(m.loy - 10, 0, 100);
-            say('Police', `You handed one of your men over to the police. ${full(m)} will be out in 3 weeks.`);
+            say('Police', `You handed one of your men over to the police. ${full(m)} will be out in 3 weeks. Your reputation has dropped.`);
           }),
         ],
       };
@@ -17065,8 +17701,12 @@ function endWeek() {
     if (v.length > 1) {
       const m = pick(v);
       jail(m, 3);
+      repUp(-RULE.rep.jail);
       S.stamp = 'Arrested';
-      say('Police', `The police raided us and took one of our men. ${full(m)} will be out in 3 weeks.`);
+      say(
+        'Police',
+        `The police raided us and took one of our men. ${full(m)} will be out in 3 weeks. Your reputation has dropped.`,
+      );
       const f = pick(v.filter((x) => x !== m));
       if (rnd() < 0.3 && tie(m.d, f.d, -1, 'raid'))
         say(
@@ -17115,6 +17755,11 @@ function endWeek() {
     }
   });
   left.forEach(release);
+  S.ties = S.ties.filter((t) => isNear(t[0]) && isNear(t[1]));
+  const had = Math.min(5, Math.floor(S.repWas / 20)),
+    now = crownNow();
+  if (now > had) for (let i = had; i < now; i++) notes.push(`${CROWNS[i][0]} crown is ours, Don! ${CROWNS[i][1]}`);
+  if (now < had && had > 3) notes.push(CROWNS[had - 1][2]);
   S.track.push({ w: S.week, v: score() });
   checkEnd();
   if (!S.over) {
@@ -17252,8 +17897,8 @@ function loadSave(text) {
     N[k] = num(g[k], N[k] || 0);
   });
   N.heat = num(g.heat, 10, 0, 100);
-  N.rep = num(g.rep, 10, 0, 100);
-  N.repWas = num(g.repWas, N.rep, 0, 100);
+  N.rep = num(g.rep, 10, 0, RULE.repMax);
+  N.repWas = num(g.repWas, N.rep, 0, RULE.repMax);
   N.heatWas = num(g.heatWas, num(g.heat, 10, 0, 100), 0, 100);
   N.winsWas = num(g.winsWas, 0, 0);
   N.consPick = num(g.consPick, 0, 0, 2) | 0;
@@ -17433,7 +18078,9 @@ function loadSave(text) {
   }
   S.paper = null;
   S.result = null;
-  S.news = [];
+  S.news = arr(g.news)
+    .slice(0, 60)
+    .map((x) => ({ p: num(x.p, 0), h: str(x.h), t: str(x.t), pen: str(x.pen) }));
 }
 
 
@@ -17452,7 +18099,7 @@ const HELP = {
   money: [
     'Clean and Dirty Money',
     () =>
-      `<p>Businesses bring in two kinds of money. <b class="cl">Clean money</b> can be spent on anything. <b class="di">Dirty money</b> collects in your stash and is good only for the street.</p>${li(['Clean money pays the wages of your men, guards and policemen, expands a restaurant or bank, and hires a consigliere.', 'Everything else (attacks, hiring, bonuses, information) is paid with dirty money first. Clean money is added only if there is not enough dirty.', `You pay wages every week: about ${money(wageOf({ str: 24 }))} for a weak man, ${money(wageOf({ str: 55, rank: 2 }))} or more for a strong one, ${money(RULE.consWage)} for a consigliere. A guard costs ${money(RULE.guard)}, a police chief on your payroll ${money(RULE.bribe)}.`, 'With more than four businesses you have overheads: the more businesses, the more it costs to run them.', 'If there is not enough clean money for your expenses, the rest is taken from the stash, but your heat rises a little. If the stash is empty too, wages are late and every man loses 8 loyalty a week.'])}`,
+      `<p>Businesses bring in two kinds of money. <b class="cl">Clean money</b> can be spent on anything. <b class="di">Dirty money</b> collects in your stash and is good only for the street.</p>${li(['Clean money pays the wages of your men, guards and policemen, expands a restaurant or bank, and hires a consigliere.', 'Everything else (attacks, hiring, bonuses, information) is paid with dirty money first. Clean money is added only if there is not enough dirty.', `You pay wages every week: about ${money(wageOf({ str: 24 }))} for a weak man, ${money(wageOf({ str: 55, rank: 2 }))} or more for a strong one, ${money(RULE.consWage)} for a consigliere. A guard costs ${money(RULE.guard)}, a police chief on your payroll ${money(bribeCost())}.`, 'With more than four businesses you have overheads: the more businesses, the more it costs to run them.', 'If there is not enough clean money for your expenses, the rest is taken from the stash, but your heat rises a little. If the stash is empty too, wages are late and every man loses 8 loyalty a week.'])}`,
   ],
   wash: [
     'Laundering Money',
@@ -17543,7 +18190,7 @@ const HELP = {
   foes: [
     'The Other Families',
     () =>
-      `<p>The men of the other families go on jobs too: they take over and bomb businesses, order hits on your men and on one another, and sometimes inform on them to the police. Then it is up to you: pay the police off, hide your man or hand him over. Soldiers are the weakest, capos are more dangerous, underbosses are the strongest. When they fail, they also end up in the hospital or in jail.</p>${li(FAM_IDS.map((f) => `<b>${FAMS[f].name}. ${FAMS[f].temper.name}.</b> ${FAMS[f].temper.text}`))}<p>The other families earn from businesses and networks, pay wages and keep guards. The don hides part of the profit in the compound’s cellar: that is his vault. With the rest the family hires guards and men, expands restaurants and banks, and buys a bigger home when it gets crowded. Bomb its businesses and take them over, and the money will shrink: first the guards go, then the men.</p><p>The families fight one another as well. A family that has taken a whole city can also take its compound, vault included. Without a compound a don can no longer fill his vault, but his men go on fighting as long as the family has a single business. The more businesses you have, the more often you are the target, while a small family is hardly touched. Nobody attacks you for the first three weeks. After you attack a family or its men, it strikes at you more often.</p>`,
+      `<p>The men of the other families go on jobs too: they take over and bomb businesses, order hits on your men and on one another. The more businesses you have, the more often they attack and the more men they bring. Sometimes they inform on your men to the police. Then it is up to you: pay the police off, hide your man or hand him over. Soldiers are the weakest, capos are more dangerous, underbosses are the strongest. When they fail, they also end up in the hospital or in jail.</p>${li(FAM_IDS.map((f) => `<b>${FAMS[f].name}. ${FAMS[f].temper.name}.</b> ${FAMS[f].temper.text}`))}<p>The other families earn from businesses and networks, pay wages and keep guards. The don hides part of the profit in the compound’s cellar: that is his vault. With the rest the family hires guards and men, expands restaurants and banks, and buys a bigger home when it gets crowded. Bomb its businesses and take them over, and the money will shrink: first the guards go, then the men.</p><p>The families fight one another as well. A family that has taken a whole city can also take its compound, vault included. Without a compound a don can no longer fill his vault, but his men go on fighting as long as the family has a single business. The more businesses you have, the more often you are the target, while a small family is hardly touched. Nobody attacks you for the first three weeks. After you attack a family or its men, it strikes at you more often.</p>`,
   ],
   heat: [
     'Heat',
@@ -17558,12 +18205,12 @@ const HELP = {
   police: [
     'Police on Your Payroll',
     () =>
-      `<p>In each city you can put the police chief on your payroll. It costs ${money(RULE.bribe)} of clean money a week. While you pay, he removes half a wanted star every week. And if your attack in his city fails, the police will guard the business for only one week instead of ${weeks(RULE.copWeeks)}. You can stop paying at any time.</p>`,
+      `<p>In each city you can put the police chief on your payroll. It costs ${money(RULE.bribe)} of clean money a week, or half that once you have four crowns of reputation. While you pay, he removes half a wanted star every week. And if your attack in his city fails, the police will guard the business for only one week instead of ${weeks(RULE.copWeeks)}. You can stop paying at any time.</p>`,
   ],
   rep: [
     'Reputation',
     () =>
-      `<p>Reputation shows how much the city respects you. It is measured in crowns, up to five.</p>${li(['<b>It rises</b> when you take over businesses, take out enemies, hold off attacks and help people. The fall of an enemy compound and an article in the Evening Herald raise it most.', '<b>It falls</b> when your attack fails, when a business of yours is taken or bombed, when your men die and when you cannot pay wages. If you attack nobody for a week, people begin to forget you. Breaking a truce costs a whole crown.'])}<p>What reputation gives you:</p>${li(['The higher it is, the less often the other families choose you as a target.', 'Stronger candidates come to you.', 'A truce costs less.', 'Without it you cannot hire a consigliere or promote an underboss.'])}`,
+      `<p>Reputation shows how much the city respects you. It is measured in crowns, and each one gives you something. A crown counts only once it is completely filled.</p><table><tr><th>Crowns</th><th>What it gives</th></tr>${CROWNS.map((x, i) => `<tr${crownNow() > i ? ' class="got"' : ''}><td>${i + 1}</td><td>${x[1]}</td></tr>`).join('')}</table><p>Besides that, the higher your reputation, the less often you are attacked, the stronger the new candidates and the cheaper a truce.</p>${li(['<b>It rises</b> when you take over businesses, take out enemies, hold off attacks, help people and get your men out of jail through the judge. A compound taken from the family it belongs to brings a whole crown.', '<b>It falls</b> when your attack fails, when a business of yours is taken or bombed, when your men are arrested or killed and when you cannot pay wages. If you attack nobody for a week, people begin to forget you. Losing a compound or breaking a truce costs a whole crown.'])}`,
   ],
   save: [
     'Saving',
@@ -18072,6 +18719,7 @@ const U = {
   sub: 'men',
   fam: 'red',
   cand: null,
+  skill: '',
   net: '',
   city: 'ny',
   help: 'goal',
@@ -18080,6 +18728,7 @@ const U = {
   hint: null,
   prev: null,
   arm: null,
+  fold: 0,
   sheet: false,
   slide: false,
 };
@@ -18266,7 +18915,7 @@ function hud() {
 ${p('money', 'Clean', money(S.clean), `${signed(e.net)} a week`, `class="${S.clean < 0 ? 'bl' : 'cl'}" data-n="clean"`)}
 ${p('wash', 'Dirty', money(S.dirty), `laundering ${money(e.washed)}`, 'class="di" data-n="dirty"')}
 ${p('heat', 'Heat', wanted(), heatWords())}
-${p('rep', 'Reputation', crown(), S.rep < 20 ? 'hardly anyone knows you' : S.rep < 45 ? 'people talk about you' : S.rep < 75 ? 'you are respected' : 'nobody dares to touch you')}</div>
+${p('rep', 'Reputation', crown(), S.rep < 20 ? 'hardly anyone knows you' : S.rep < 45 ? 'people talk about you' : S.rep < 80 ? 'you are respected' : 'nobody dares to touch you')}</div>
 ${S.over ? btn('endView', '', S.over.win ? 'See your awards' : 'See the results', { c: 'gold big' }) : btn('end', '', 'End week', { c: 'gold big', t: 'Collect the money and let the other families move' })}`;
 }
 const TABS = [
@@ -18299,7 +18948,7 @@ const wanted = (c = '', h = S.heat) => {
   return `<span class="wanted ${c}${n >= RULE.raid ? ' hot' : ''}" role="img" aria-label="${n} ${starWord(n)} of 5" style="--p:${Math.round(h)}%"></span>`;
 };
 const crown = () =>
-  `<span class="wanted crown" role="img" aria-label="${Math.floor(S.rep / 20)} of 5" style="--p:${S.rep}%"></span>`;
+  `<span class="wanted crown" role="img" aria-label="${crownNow()} of 5" style="--p:${Math.min(100, S.rep)}%"></span>`;
 const heatLvl = (t) => KIND[t].heat * 2;
 const heatWord = (t) => {
   const l = heatLvl(t);
@@ -18370,7 +19019,7 @@ const defLine = (d) =>
     `Defense: ${d.parts.map(([t, v, men]) => `${t} ${v}${men ? ` (${men === 1 ? '1 man' : men + ' men'})` : ''}`).join(', ') || 'nobody is defending it'}.`,
     ...d.notes,
   ].join(' ');
-function manChip(m, on, act = 'crew', crew = []) {
+function manChip(m, on, act = 'crew', crew = [], open = false) {
   const no = idle(m),
     t = no
       ? []
@@ -18379,7 +19028,7 @@ function manChip(m, on, act = 'crew', crew = []) {
           .map((x) => tieOf(m.d, x.d))
           .filter(Boolean),
     mood = t.length ? (t.some((x) => x[2] < 0) ? 'te' : 'tf') : '';
-  return `<button type="button" class="man${on ? ' on' : ''}" data-a="${act}" data-v="${m.id}" aria-pressed="${!!on}"${no ? ' disabled' : ''}>${photo(m, { stamp: '' })}<b>${m.nick}</b><span>${no || `Strength ${m.str}`}</span>${specIcons(m)}${mood ? `<i class="mood ${mood}">${TIE_ICON[mood]}${tieSign(mood === 'te' ? -1 : 1)}</i>` : ''}</button>`;
+  return `<button type="button" class="man${on ? ' on' : ''}" data-a="${act}" data-v="${m.id}" aria-pressed="${!!on}"${no && !open ? ' disabled' : ''}>${photo(m, { stamp: '' })}<b>${m.nick}</b><span>${no || `Strength ${m.str}`}</span>${specIcons(m)}${mood ? `<i class="mood ${mood}">${TIE_ICON[mood]}${tieSign(mood === 'te' ? -1 : 1)}</i>` : ''}</button>`;
 }
 function advice(p, what) {
   if (!S.cons)
@@ -18604,6 +19253,22 @@ ${heatPanel(e)}
 <div><section class="panel"><h2>This Week’s Books ${q('money')}</h2><table class="sum">${r('Clean income from businesses', '+' + money(e.cleanIn), 'cl')}${r('From laundering', '+' + money(e.gain), 'cl')}${e.trade ? r('Trade under truces', '+' + money(e.trade), 'cl') : ''}${r(`Wages: ${S.fam.length} ${plural(S.fam.length, 'man', 'men')}${S.cons ? ' and consigliere' : ''}`, '−' + money(e.wages))}${r(`Guards: ${e.guards}${e.free ? `, ${e.free} of them free` : ''}`, '−' + money(e.guardPay))}${e.bribes ? r(`Police on the payroll: ${e.bribes}`, '−' + money(e.bribePay)) : ''}${e.over ? r(`Overheads: ${e.venues} ${plural(e.venues, 'business', 'businesses')}`, '−' + money(e.over)) : ''}<tr class="tot"><td>Total clean money</td><td class="${e.net < 0 ? 'bl' : 'cl'}">${signed(e.net)}</td></tr></table>${S.clean + e.net < 0 ? '<p class="warn">There will not be enough clean money for your expenses. The rest will be taken from the stash, and your heat will rise. If the stash is empty too, wages will be late and the men will lose loyalty.</p>' : ''}</section>
 <section class="panel chron"><h2>Chronicle</h2><ol data-keep="chronicle">${logRows(S.log.slice(0, 60))}</ol><div class="row">${btn('stats', 'sum', 'Game history')}</div></section></div></div>`;
 }
+const whoCan = (s) => S.fam.filter((m) => m.specs.includes(s));
+function skillRow(names) {
+  const v = SPECS[U.skill] ? U.skill : '',
+    men = v ? whoCan(v) : [];
+  return `<div class="skills">${SPEC_IDS.map((s) => {
+    const n = whoCan(s).length;
+    return `<button type="button" class="${n ? '' : 'none'}" data-a="skill" data-v="${s}" aria-pressed="${s === v}">${specIcon(s)}<b>${SPECS[s].name}</b><em>${n || 'none'}</em></button>`;
+  }).join(
+    '',
+  )}</div>${v ? `<p class="skfx"><b>${SPECS[v].name}.</b> ${SPECS[v].fx} ${men.length && !names ? '' : men.length ? `In the family: ${men.map((m) => nm('who:' + m.d, esc(m.nick))).join(', ')}.` : `You don’t have ${SPECS[v].who}.`}</p>` : ''}`;
+}
+const roster = () =>
+  `<section class="panel ros"><h2>Your Men</h2>${skillRow()}<div class="men">${famSorted()
+    .map((m) => manChip(m, U.skill && m.specs.includes(U.skill), 'toMan', [], true))
+    .join('')}</div></section>`;
+const famSorted = () => S.fam.slice().sort((a, b) => b.rank - a.rank || b.str - a.str);
 function tabMen() {
   const cands = Object.keys(S.cand).filter((id) => S.nodes[id].o === 'player');
   const sub = `<div class="subs" role="tablist">${[
@@ -18626,10 +19291,11 @@ function tabMen() {
       stop = crowded() ? 'no room in the family' : purse() < c.price ? 'not enough money' : '';
     return (
       sub +
+      `<section class="panel ros"><h2>Who You Have</h2>${skillRow(true)}</section>` +
       `<div class="recr"><ul class="rlist">${cands
         .map((id) => {
           const x = S.cand[id];
-          return `<li><button type="button" data-a="cand" data-v="${id}" aria-pressed="${id === at}">${photo(x, { stamp: '' })}<span><b>${esc(full(x))}</b><em class="does">${x.specs.map((s) => `${specIcon(s)} ${SPECS[s].name}`).join(' ')}</em><em>Strength <b>${x.str}</b> Loyalty <b>${x.loy}</b></em></span><i>${money(x.price)}<small>plus ${money(wageOf(x))} a wk</small></i></button></li>`;
+          return `<li><button type="button" data-a="cand" data-v="${id}" aria-pressed="${id === at}">${photo(x, { stamp: '' })}<span><b>${esc(full(x))}</b><em class="does">${x.specs.map((s) => `${specIcon(s)} ${SPECS[s].name}${whoCan(s).length ? '' : ', <strong>you have none of these</strong>'}`).join(' ')}</em><em>Strength <b>${x.str}</b> Loyalty <b>${x.loy}</b></em></span><i>${money(x.price)}<small>plus ${money(wageOf(x))} a wk</small></i></button></li>`;
         })
         .join('')}</ul>
 <article class="paper dos" id="dos">${photo(c, { cls: 'xl', stamp: '' })}<div><h2>${named(c)}</h2><p class="typ">${NODE[at].name}. Will leave in ${weeks(c.left)}.</p><p class="typ">${c.bio}</p><p class="typ mot">“${c.motto}”</p>
@@ -18656,10 +19322,9 @@ function tabMen() {
   }</article>`;
   return (
     sub +
+    roster() +
     `<div class="top2">${cons}${grow}</div>` +
-    `<div class="cards">${S.fam
-      .slice()
-      .sort((a, b) => b.rank - a.rank || b.str - a.str)
+    `<div class="cards">${famSorted()
       .map((m) => {
         const pr = promo(m),
           can = canPromote(m),
@@ -18725,7 +19390,7 @@ const tabNets = () => {
   }).join('');
   const cops = CITIES.map(
     (c) =>
-      `<li class="${S.bribes[c.id] ? 'on' : ''}"><b>${c.chief}</b><span>${c.name}, ${money(RULE.bribe)} a week</span>${btn('bribe', c.id, S.bribes[c.id] ? 'Stop paying' : 'Put on the payroll', { c: S.bribes[c.id] ? '' : 'gold' })}</li>`,
+      `<li class="${S.bribes[c.id] ? 'on' : ''}"><b>${c.chief}</b><span>${c.name}, ${money(bribeCost())} a week</span>${btn('bribe', c.id, S.bribes[c.id] ? 'Stop paying' : 'Put on the payroll', { c: S.bribes[c.id] ? '' : 'gold' })}</li>`,
   ).join('');
   const nets = NET_IDS.map((t) => {
     const n = netCount('player', t),
@@ -18779,15 +19444,16 @@ const bondLines = (b) =>
     )
     .join('');
 const tieName = (k, first) => (k > 0 ? 'Friend' : first ? 'Hates' : 'Hated by');
+const nearTies = (m) => tiesOf(m.d).filter(([d]) => isNear(d));
 const tieTags = (m) =>
-  tiesOf(m.d)
+  nearTies(m)
     .map(([d, k, why, first]) => {
       const c = k > 0 ? 'tf' : 'te';
-      return `<span class="tag ${c}" data-tip="${why} In the same crew: strength ${tieSign(k)}" tabindex="0">${TIE_ICON[c]}${tieName(k, first)}: ${esc(nickOf(d))}</span>`;
+      return `<span class="tag ${c}" data-tip="${why} In the same crew: strength ${tieSign(k)}" tabindex="0">${TIE_ICON[c]}${tieName(k, first)}: ${linkDeck(d)}</span>`;
     })
     .join('');
 const tieLine = (m) =>
-  tiesOf(m.d)
+  nearTies(m)
     .map(
       ([d, k, why, first]) =>
         `<p class="ties"><b class="${k > 0 ? 'tf' : 'te'}">${tieName(k, first)}:</b> ${linkDeck(d)}. ${why} In the same crew: strength ${tieSign(k)}.</p>`,
@@ -18842,7 +19508,7 @@ const MODAL = {
     win(
       'menu',
       'Menu',
-      `<div class="menu">${btn('close', '', 'Back to the game', { c: 'gold' })}${btn('save', '', 'Save game')}${btn('load', '', 'Load game')}${btn('restart', '', U.arm === 'restart' ? 'Really start over?' : 'New game', { c: 'red' })}${btn('stats', 'sum', 'Game history')}${btn('tutor', '', 'Replay the tutorial')}${canFull() ? btn('full', '', fullWord()) : ''}${Cloud.ready ? '<p class="mut">The game saves itself after every move.</p>' : ''}<h3>Sound</h3>${mixer()}${give()}<p class="mut">Version ${VERSION}</p></div>`,
+      `<div class="menu">${btn('close', '', 'Back to the game', { c: 'gold' })}${langs()}${btn('save', '', 'Save game')}${btn('load', '', 'Load game')}${btn('restart', '', U.arm === 'restart' ? 'Really start over?' : 'New game', { c: 'red' })}${btn('stats', 'sum', 'Game history')}${btn('tutor', '', 'Replay the tutorial')}${btn('home', '', 'Back to title screen')}${canFull() ? btn('full', '', fullWord()) : ''}${Cloud.ready ? '<p class="mut">The game saves itself after every move.</p>' : ''}<h3>Sound</h3>${mixer()}${give()}<p class="mut">Version ${VERSION}</p></div>`,
       { c: 'small' },
     ),
   save: () =>
@@ -19126,7 +19792,7 @@ const TUT = [
     t: 'Wages are paid only in clean money, and businesses mostly bring in dirty. My restaurant launders it by itself at the end of every week. If there is ever too much dirty money, you’ll see a warning here.',
     sel: '#wash .wline',
     tab: 'desk',
-    b: 'I see',
+    b: 'Got it',
   },
   {
     t: 'The old owners will want it back. Find the brothel {the business called} on the map and hire a guard for it.',
@@ -19148,6 +19814,12 @@ const guarded = () => NODES.find((n) => S.nodes[n.id].cops);
 const waiting = () => Object.keys(S.cand).find((id) => S.nodes[id].o === 'player');
 const openFort = () => NODES.find((n) => n.type === 'compound' && S.nodes[n.id].o !== 'player' && canAssault(n.id));
 const HINTS = [
+  [
+    'big',
+    () => venues('player').length >= RULE.pressAt[0] && FAM_IDS.some((f) => S.dons[f].alive),
+    'Don, half the businesses are ours already, and it keeps the other families up at night. From now on they’ll come at us in whole crews. Make sure we have enough guards.',
+    'map',
+  ],
   [
     'ties',
     () => foe2(),
@@ -19244,6 +19916,14 @@ function guide() {
   if (U.title || U.fx || S.over) return '';
   const T = S.tut > 0 && TUT[S.tut],
     hid = busyUi();
+  if (T && !hid && U.fold === S.tut)
+    return `<button type="button" class="bub mini" data-a="tutBack">${photo(LUIGI, { stamp: '' })}<span><b>Luigi</b>What do I do?</span></button>`;
+  if (T && !hid && U.arm === 'skip')
+    return bubble(
+      'Skip the tutorial, Don? If you get stuck, all the rules are in the guide.',
+      `${btn('tutSkip', '', 'Yes, skip it')}${btn('tutStay', '', 'No, go on', { c: 'gold' })}`,
+      `Step ${S.tut} of ${TUT.length - 1}`,
+    );
   if (T && !hid)
     return bubble(
       T.t
@@ -19251,7 +19931,7 @@ function guide() {
         .replace('{yours}', S.you.last)
         .replace('{the business called}', place(NODE.ny_2))
         .replace('{all}', { 3: 'three', 4: 'four', 5: 'five' }[netSize('prostitution')]),
-      `${T.b ? btn('tutNext', '', T.b, { c: 'gold' }) : ''}${T.tab && U.tab !== T.tab ? btn('tab', T.tab, 'Show me', { c: 'gold' }) : ''}${S.tut < TUT.length - 1 ? btn('tutSkip', '', 'Skip the tutorial', { c: 'thin' }) : ''}`,
+      `${T.b ? btn('tutNext', '', T.b, { c: 'gold' }) : btn('tutOk', '', 'Got it', { c: 'gold' })}${T.tab && U.tab !== T.tab ? btn('tab', T.tab, 'Show me') : ''}${S.tut < TUT.length - 1 ? '<button type="button" class="skip" data-a="tutAsk">Skip the tutorial</button>' : ''}`,
       `Step ${S.tut} of ${TUT.length - 1}`,
     );
   if (U.hint && !hid)
@@ -19267,7 +19947,9 @@ const bubble = (t, b, s) =>
 function tutorTick() {
   if (U.title || U.fx || S.over) return;
   let g = 0;
+  const was = S.tut;
   while (S.tut > 0 && TUT[S.tut] && TUT[S.tut].ok && TUT[S.tut].ok() && g++ < 12) S.tut++;
+  if (was !== S.tut && U.arm === 'skip') U.arm = null;
   if (!S.tut && !U.hint && !busyUi()) {
     const h = HINTS.find(([k, ok]) => !S.hints[k] && ok());
     if (h) {
@@ -19294,7 +19976,7 @@ function spotlight() {
 const VIEW = { map: tabMap, desk: tabDesk, men: tabMen, foes: tabFoes, nets: tabNets, help: tabHelp };
 const START = {
   map: { city: 'ny', net: '' },
-  men: { sub: 'men', cand: null },
+  men: { sub: 'men', cand: null, skill: '' },
   foes: { fam: 'red' },
   help: { help: 'goal' },
 };
@@ -19318,6 +20000,14 @@ function putBack(p) {
   page().scrollTop = p.page;
   $('app').scrollTop = p.app;
 }
+const goes = () => (U.started && !S.over) || !!(!U.started && Cloud.found && !Cloud.found.ended);
+const langs = () =>
+  `<div class="langs" role="group">${Object.entries(Lang.names)
+    .map(
+      ([k, t]) =>
+        `<button type="button" lang="${k}" data-a="lang" data-v="${k}" aria-pressed="${k === LANG}">${t}</button>`,
+    )
+    .join('')}</div>`;
 function render() {
   if (!S || Lang.now !== LANG) return;
   const left = !U.title && U.shown && U.shown !== U.tab;
@@ -19331,16 +20021,7 @@ function render() {
   set(
     'title',
     U.title
-      ? `${titleArt()}${fullBtn()}<div class="tmenu"><h1>The Don’s View</h1><p>The year is 1958. Three families share New York, Florida and Cuba. The fourth has just sat down at the table.</p>${U.started ? btn('resume', '', 'Continue', { c: 'gold big' }) : Cloud.found ? btn('cloud', '', Cloud.found.ended || 'Continue', { c: Cloud.found.ended ? 'big' : 'gold big', sub: `${esc(Cloud.found.name)}, week ${+Cloud.found.week || 1}` }) : ''}${btn('fresh', '', 'New game', { c: U.started || (Cloud.found && !Cloud.found.ended) ? 'big' : 'gold big' })}${btn('load', '', 'Load game', { c: 'big' })}${btn('help', 'goal', 'How to play', { c: 'big' })}${
-          U.started
-            ? ''
-            : `<div class="langs" role="group">${Object.entries(Lang.names)
-                .map(
-                  ([k, t]) =>
-                    `<button type="button" lang="${k}" data-a="lang" data-v="${k}" aria-pressed="${k === LANG}">${t}</button>`,
-                )
-                .join('')}</div>`
-        }${give()}<p class="ver">Version ${VERSION}</p></div>`
+      ? `${titleArt(narrow())}${fullBtn()}<div class="tmenu"><h1>The Don’s View</h1><p>The year is 1958. Three families share New York, Florida and Cuba. The fourth has just sat down at the table.</p>${U.started ? btn('resume', '', 'Continue', { c: 'gold big' }) : Cloud.found ? btn('cloud', '', Cloud.found.ended || 'Continue', { c: Cloud.found.ended ? 'big' : 'gold big', sub: `${esc(Cloud.found.name)}, week ${+Cloud.found.week || 1}` }) : ''}${goes() ? btn('restart', '', U.arm === 'restart' ? 'Really start over?' : 'New game', { c: 'big' }) : btn('fresh', '', 'New game', { c: 'gold big' })}${btn('load', '', 'Load game', { c: 'big' })}${btn('help', 'goal', 'How to play', { c: 'big' })}${langs()}${give()}<p class="ver">Version ${VERSION}</p></div>`
       : '',
   );
   const f = $('hud');
@@ -19609,6 +20290,13 @@ const A = {
     U.look = k === 'don' ? '.don' : '#card-' + id;
     Snd.play('paper');
   },
+  skill(v) {
+    U.skill = U.skill === v ? '' : v;
+  },
+  toMan(v) {
+    U.look = '#card-' + v;
+    Snd.play('paper');
+  },
   goCand(v) {
     U.peek = null;
     U.cand = v;
@@ -19872,7 +20560,20 @@ const A = {
   tutNext() {
     S.tut = S.tut >= TUT.length - 1 ? 0 : S.tut + 1;
   },
+  tutOk() {
+    U.fold = S.tut;
+  },
+  tutBack() {
+    U.fold = 0;
+  },
+  tutAsk() {
+    U.arm = 'skip';
+  },
+  tutStay() {
+    U.arm = null;
+  },
   tutSkip() {
+    U.arm = null;
     S.tut = 0;
     toast('Everything you need to know is in the guide');
   },
@@ -19972,11 +20673,19 @@ const A = {
     setModal({ k: 'name', d: { ...S.you } });
   },
   lang(v) {
-    if (v === LANG || !GAME[v] || U.started) return;
+    if (v === LANG || !GAME[v]) return;
     if (Lang.own()) Lang.put({ lang: v });
     else if (Cloud.pref) Cloud.pref.set({ lang: v }).catch(() => {});
     Lang.asked = true;
-    Lang.go(v);
+    if (!U.started) return Lang.go(v);
+    const { title, tab, sel, sub, fam, city, net } = U;
+    Lang.go(v, Lang.turn(packSave(), v), { title, tab, sel, sub, fam, city, net });
+  },
+  home() {
+    Cloud.touch(true);
+    U.modal = null;
+    U.sheet = false;
+    U.title = true;
   },
   saveFile() {
     saveFile();
@@ -20006,6 +20715,7 @@ const A = {
 function newTutor() {
   if (S.week === 1 && !S.stats.ops) {
     S.tut = 1;
+    U.fold = 0;
     U.modal = null;
     U.picked = null;
   } else {
@@ -20035,6 +20745,7 @@ function begin() {
     picked: null,
     spot: '',
     arm: null,
+    fold: 0,
     msg: '',
   });
   ['hud', 'app', 'modal'].forEach((id) => {
@@ -20044,10 +20755,16 @@ function begin() {
   toStart();
   Snd.ambient();
 }
-function tryLoad(t) {
-  if (Lang.of(t) !== LANG) return Lang.go(Lang.of(t), t);
+const here = (t) => {
   try {
-    loadSave(t);
+    return Lang.turn(t, LANG);
+  } catch {
+    return t;
+  }
+};
+function tryLoad(t) {
+  try {
+    loadSave(here(t));
     begin();
     toast('Game loaded');
   } catch (e) {
@@ -20207,6 +20924,8 @@ function run(el) {
   if (U.look) {
     const i = document.querySelector(U.look);
     if (i) i.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    if (i && U.look.startsWith('#card-') && !calm())
+      i.animate([{ boxShadow: '0 0 0 4px #e2b866' }, { boxShadow: '0 0 0 4px #e2b86600' }], 1800);
     U.look = '';
   }
 }
@@ -20344,6 +21063,7 @@ addEventListener('resize', () => {
     render();
   }
 });
+const OTHER = LANG === 'ru' ? 'en' : 'ru';
 const Cloud = {
   doc: null,
   ready: false,
@@ -20351,16 +21071,46 @@ const Cloud = {
   last: '',
   timer: 0,
   busy: false,
+  slot: {},
+  put: null,
+  sign(d) {
+    try {
+      const j = JSON.parse(d.text);
+      return Object.values(j.state.world)
+        .map((w) => (w && w.seed) || '')
+        .join();
+    } catch {
+      return '';
+    }
+  },
+  choose() {
+    const a = this.slot[LANG],
+      b = this.slot[OTHER],
+      own = this.live(a),
+      alt = this.live(b),
+      d = !alt || (own && !(this.sign(a) === this.sign(b) && String(alt.at) > String(own.at))) ? own : alt;
+    return d && Lang.of(d.text) !== LANG ? { ...d, name: Lang.tr(String(d.name || ''), LANG) } : d;
+  },
+  async settle(text) {
+    const a = this.slot[LANG],
+      b = this.slot[OTHER],
+      me = this.sign({ text });
+    this.settled = true;
+    const own = this.live(a);
+    if (own && !own.ended && this.put && this.sign(a) !== me && this.sign(b) === me) await this.put(a);
+  },
   async start() {
     const own = window.DonApp || window.donStore;
     if (own) {
       this.doc = {
         async set(d) {
-          Lang.put({ [LANG]: d, lang: LANG });
+          Lang.put({ [LANG]: d, lang: Lang.now });
         },
       };
+      this.put = async (d) => Lang.put({ [OTHER]: d });
+      this.slot = Lang.box();
       this.ready = true;
-      this.found = this.live(Lang.box()[LANG]);
+      this.found = this.choose();
       return render();
     }
     if (!window.claude || !window.claude.use) return;
@@ -20388,13 +21138,22 @@ const Cloud = {
           want = p ? p.lang : LANG === 'en' && (await ask(at('auto'))) ? 'ru' : LANG;
         if (want !== LANG && GAME[want] && !U.started && Lang.now === LANG) return Lang.go(want);
       }
-      this.doc = at(LANG === 'ru' ? 'auto' : 'auto-en');
+      if (Lang.tail) await Promise.race([Lang.tail, new Promise((ok) => setTimeout(ok, 4000))]);
+      if (Lang.now !== LANG) return;
+      const key = (k) => at(k === 'ru' ? 'auto' : 'auto-en'),
+        far = ask(key(OTHER));
+      this.put = (d) => key(OTHER).set(d);
+      this.doc = key(LANG);
+      let got = false;
       const stop = this.doc.onSnapshot(
-        (snap) => {
-          if (snap.metadata.fromCache || this.ready) return;
-          this.ready = true;
-          this.found = this.live(snap.exists && snap.data());
+        async (snap) => {
+          if (snap.metadata.fromCache || got) return;
+          got = true;
           setTimeout(() => stop(), 0);
+          this.slot = { [LANG]: snap.exists ? snap.data() : null, [OTHER]: await far };
+          if (Lang.now !== LANG) return;
+          this.ready = true;
+          this.found = this.choose();
           render();
           if (U.started) this.touch();
         },
@@ -20427,6 +21186,7 @@ const Cloud = {
     if (window.claude && new Blob([text]).size > 240000) text = text.replace(/"data:image[^"]*"/g, 'null');
     this.busy = true;
     try {
+      if (!this.settled) await this.settle(text);
       await this.doc.set({ text, name: youName(), week: S.week, over: !!S.over, at: new Date().toISOString() });
       this.last = whole;
       this.found = null;
@@ -20466,13 +21226,18 @@ if (hot && hot.ready)
     render();
   });
 if (Lang.snd) Object.assign(Snd, Lang.snd);
-Lang.open = (t) => {
+Lang.open = (t, view) => {
   U.modal = { k: 'load' };
   tryLoad(t);
+  if (!view || !U.started) return;
+  Object.assign(U, view, { modal: view.title || S.over ? null : { k: 'menu' } });
+  toast('Language changed');
+  render();
+  Cloud.touch(true);
 };
 Lang.stop = () => {
   clearTimeout(Cloud.timer);
-  if (Cloud.ready && U.started) Cloud.write();
+  Lang.tail = Cloud.ready && U.started ? Cloud.write() : null;
   Cloud.ready = false;
   Lang.snd = { vol: Snd.vol, mute: Snd.mute };
   if (Snd.ctx) Snd.ctx.close().catch(() => {});
