@@ -1,5 +1,5 @@
 {
-  "name": "Взгляд Дона", "short_name": "Взгляд Дона", "lang": "ru",
+  "name": "The Don’s View", "short_name": "Don’s View", "lang": "en",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#0A0C10", "theme_color": "#1C110A",
   "icons": [
