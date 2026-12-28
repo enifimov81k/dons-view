@@ -4420,53 +4420,6 @@ button,
 .ros {
   margin-bottom: 16px;
 }
-.skills {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  margin-top: 10px;
-}
-.skills button {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 9px;
-  min-height: 46px;
-  padding: 6px 11px 6px 8px;
-  border: 1px solid #39435380;
-  border-radius: 5px;
-  background: #1c222d;
-  color: #e6d7bb;
-  text-align: left;
-  cursor: pointer;
-}
-.skills b {
-  font: 700 16px/1.1 var(--nar);
-}
-.skills em {
-  font: 700 18px/1 var(--nar);
-  color: #f6d595;
-}
-.skills .none {
-  border-style: dashed;
-  background: none;
-  color: var(--mut);
-}
-.skills .none .sp {
-  filter: grayscale(1);
-  opacity: 0.5;
-}
-.skills .none em {
-  font-size: 15px;
-  color: #f0948a;
-}
-.skills [aria-pressed='true'] {
-  border: 1px solid var(--gold);
-  background: #3a2e1a;
-}
-.skfx {
-  margin: 10px 0 0;
-}
 .ros .men {
   grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
   max-height: none;
@@ -4476,15 +4429,7 @@ button,
 .does strong {
   color: #f6d595;
 }
-@media (max-width: 1180px) {
-  .skills {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
 @media (max-width: 759px) {
-  .skills {
-    grid-template-columns: 1fr 1fr;
-  }
   .ros .men {
     grid-template-columns: 1fr 1fr;
   }
@@ -4761,7 +4706,7 @@ GAME.ru = (addEventListener) => {
 /* ═══════════ ДАННЫЕ: города, точки, люди, чиновники ═══════════ */
 const LANG = 'ru';
 const AUTHOR = 'https://enifimov.itch.io/dons-view/purchase';
-const VERSION = '1.45'; // видна на заставке и в меню, совпадает с версией приложения
+const VERSION = '1.47'; // видна на заставке и в меню, совпадает с версией приложения
 const CITIES = [
   { id: 'ny', name: 'Нью-Йорк', at: 'в Нью-Йорке', cx: 210, x: 40, fam: 'red', chief: 'Капитан О’Хара' },
   { id: 'fl', name: 'Флорида', at: 'во Флориде', cx: 600, x: 430, fam: 'violet', chief: 'Шериф Пруитт' },
@@ -10523,7 +10468,6 @@ const U = {
   sub: 'men',
   fam: 'red',
   cand: null,
-  skill: '', // специальность, о которой рассказываем на вкладке «Семья»
   net: '',
   city: 'ny',
   help: 'goal',
@@ -11090,21 +11034,10 @@ ${heatPanel(e)}
 }
 
 /* ── семья ── */
-// Все специальности разом: сколько таких людей в семье и каких нет совсем. Нажатие рассказывает, что умеет специалист
 const whoCan = (s) => S.fam.filter((m) => m.specs.includes(s));
-function skillRow(names) {
-  const v = SPECS[U.skill] ? U.skill : '',
-    men = v ? whoCan(v) : [];
-  return `<div class="skills">${SPEC_IDS.map((s) => {
-    const n = whoCan(s).length;
-    return `<button type="button" class="${n ? '' : 'none'}" data-a="skill" data-v="${s}" aria-pressed="${s === v}">${specIcon(s)}<b>${SPECS[s].name}</b><em>${n || 'нет'}</em></button>`;
-  }).join(
-    '',
-  )}</div>${v ? `<p class="skfx"><b>${SPECS[v].name}.</b> ${SPECS[v].fx} ${men.length && !names ? '' : men.length ? `В семье: ${men.map((m) => nm('who:' + m.d, esc(m.nick))).join(', ')}.` : `В семье нет ${SPECS[v].who}.`}</p>` : ''}`;
-}
 const roster = () =>
-  `<section class="panel ros"><h2>Ваши люди</h2>${skillRow()}<div class="men">${famSorted()
-    .map((m) => manChip(m, U.skill && m.specs.includes(U.skill), 'toMan', [], true))
+  `<section class="panel ros"><h2>Ваши люди</h2><div class="men">${famSorted()
+    .map((m) => manChip(m, false, 'toMan', [], true))
     .join('')}</div></section>`;
 const famSorted = () => S.fam.slice().sort((a, b) => b.rank - a.rank || b.str - a.str);
 function tabMen() {
@@ -11129,7 +11062,6 @@ function tabMen() {
       stop = crowded() ? 'в семье нет места' : purse() < c.price ? 'не хватает денег' : '';
     return (
       sub +
-      `<section class="panel ros"><h2>Кто есть в семье</h2>${skillRow(true)}</section>` +
       `<div class="recr"><ul class="rlist">${cands
         .map((id) => {
           const x = S.cand[id];
@@ -11609,38 +11541,75 @@ function modal() {
 }
 
 /* ── обучение ведёт Луиджи ── */
+const tookIt = () => S.nodes.ny_2.o === 'player';
+const awayFrom = () => U.sel !== 'ny_2' || (narrow() && !U.sheet);
+// Игрок отошёл от первой точки или все бойцы уже сходили на дело
+const TUT_BACK = {
+  t: 'Вернёмся к нашему делу, Дон. Нажмите на карте на бордель {точка}.',
+  s: 'Нажмите на бордель {точка}',
+  sel: '[data-a=node][data-v=ny_2]',
+  tab: 'map',
+};
+const TUT_REST = {
+  t: 'С первого раза вышло не всё, но это бывает. Бойцы на этой неделе уже сходили на дело. Завершите неделю, и попробуем снова.',
+  s: 'Завершите неделю',
+  sel: '[data-a=end]',
+};
+// Шаг обучения с поправкой на то, что происходит сейчас
+const tutNow = () => {
+  const T = S.tut > 0 && TUT[S.tut];
+  return T && ((T.alt && T.alt()) || T);
+};
+const tutText = (t) =>
+  t
+    .replace('{красная}', FAMS.red.name)
+    .replace('{ваша}', S.you.last)
+    .replace('{точка}', place(NODE.ny_2))
+    .replace('{всего}', { 3: 'трёх', 4: 'четырёх', 5: 'пяти' }[netSize('prostitution')]);
 const TUT = [
   null,
   {
     t: 'Добрый вечер, Дон {ваша}. Я Луиджи, это мой ресторан и ваш кабинет. Начнём с малого: через дорогу есть бордель {точка}, его держит семья {красная}. Нажмите на него на карте.',
     sel: '[data-a=node][data-v=ny_2]',
+    s: 'Нажмите на бордель {точка}',
     tab: 'map',
-    ok: () => U.picked === 'ny_2',
+    ok: () => U.picked === 'ny_2' || tookIt(),
   },
   {
     t: 'Вот сколько точка приносит и как её защищают. Теперь соберите отряд. Нажмите на портреты двух или трёх бойцов и следите, чтобы сила отряда была больше защиты.',
+    s: 'Выберите двух или трёх бойцов',
     sel: '#crew .men',
     tab: 'map',
-    ok: () => U.sel === 'ny_2' && U.crew.length >= 2,
+    alt: () => (!free().length ? TUT_REST : awayFrom() ? TUT_BACK : null),
+    ok: () => tookIt() || (U.sel === 'ny_2' && U.crew.length >= Math.max(1, Math.min(2, free().length))),
   },
   {
     t: 'Перевес есть, охраны почти нет. Жмите «Захватить».',
+    s: 'Нажмите «Захватить»',
     sel: '#acts [data-v=capture]',
     tab: 'map',
-    ok: () => S.nodes.ny_2.o === 'player' && !S.result && !U.fx,
+    alt: () => (!free().length ? TUT_REST : awayFrom() ? TUT_BACK : !U.crew.length ? TUT[2] : null),
+    ok: () => tookIt() && !S.result && !U.fx,
   },
   {
     t: 'Чисто сработано. У вас теперь два борделя из {всего}. Когда заберёте все, соберётся сеть: доход вырастет, и вся семья получит бонус. А ещё внутри сидит человек, который ищет работу. Откройте вкладку «Семья» и выберите «Кандидаты».',
+    s: 'Откройте «Семья», затем «Кандидаты»',
     sel: '[data-a=tab][data-v=men], [data-a=sub][data-v=cand]',
     ok: () => U.tab === 'men' && U.sub === 'cand',
   },
   {
     t: 'Посмотрите досье. Чем сильнее боец, тем дороже его нанять и тем больше у него жалованье. Примите его или откажите.',
+    s: 'Примите кандидата или откажите ему',
     sel: '#dos .row',
     tab: 'men',
     ok: () => !S.cand.ny_2,
   },
-  { t: 'Теперь о деньгах. Откройте «Кабинет Дона».', sel: '[data-a=tab][data-v=desk]', ok: () => U.tab === 'desk' },
+  {
+    t: 'Теперь о деньгах. Откройте «Кабинет Дона».',
+    s: 'Откройте «Кабинет Дона»',
+    sel: '[data-a=tab][data-v=desk]',
+    ok: () => U.tab === 'desk',
+  },
   {
     t: 'Жалованье платят только чистыми, а бизнесы приносят в основном грязные. Мой ресторан отмывает их сам, в конце каждой недели. Если грязных денег станет слишком много, здесь появится предупреждение.',
     sel: '#wash .wline',
@@ -11649,11 +11618,13 @@ const TUT = [
   },
   {
     t: 'Прежние хозяева захотят вернуть своё. Выберите на карте бордель {точка} и наймите ему охранника.',
+    s: 'Наймите охранника: {точка}',
     sel: '[data-a=node][data-v=ny_2], #guards [data-v="ny_2:1"]',
     ok: () => S.nodes.ny_2.g >= 2 || S.nodes.ny_2.o !== 'player' || purse() < RULE.guardHire,
   },
   {
     t: 'На сегодня всё. Каждый боец может сделать одно дело в неделю. Когда приказы отданы, завершайте неделю: придут деньги, а другие семьи сделают свои ходы.',
+    s: 'Завершите неделю',
     sel: '[data-a=end]',
     ok: () => S.week > 1 && !S.paper && !U.fx,
   },
@@ -11768,10 +11739,10 @@ const HINTS = [
 ];
 function guide() {
   if (U.title || U.fx || S.over) return '';
-  const T = S.tut > 0 && TUT[S.tut],
+  const T = tutNow(),
     hid = busyUi();
   if (T && !hid && U.fold === S.tut)
-    return `<button type="button" class="bub mini" data-a="tutBack">${photo(LUIGI, { stamp: '' })}<span><b>Луиджи</b>Что нужно сделать?</span></button>`;
+    return `<button type="button" class="bub mini" data-a="tutBack">${photo(LUIGI, { stamp: '' })}<span><b>Сейчас</b>${tutText(T.s)}</span></button>`;
   if (T && !hid && U.arm === 'skip')
     return bubble(
       'Точно пропустить обучение, Дон? Если запутаетесь, все правила есть в справочнике.',
@@ -11780,11 +11751,7 @@ function guide() {
     );
   if (T && !hid)
     return bubble(
-      T.t
-        .replace('{красная}', FAMS.red.name)
-        .replace('{ваша}', S.you.last)
-        .replace('{точка}', place(NODE.ny_2))
-        .replace('{всего}', { 3: 'трёх', 4: 'четырёх', 5: 'пяти' }[netSize('prostitution')]),
+      tutText(T.t),
       `${T.b ? btn('tutNext', '', T.b, { c: 'gold' }) : btn('tutOk', '', 'Понятно', { c: 'gold' })}${T.tab && U.tab !== T.tab ? btn('tab', T.tab, 'Показать') : ''}${S.tut < TUT.length - 1 ? '<button type="button" class="skip" data-a="tutAsk">Пропустить обучение</button>' : ''}`,
       `Шаг ${S.tut} из ${TUT.length - 1}`,
     );
@@ -11814,7 +11781,7 @@ function tutorTick() {
 }
 function spotlight() {
   document.querySelectorAll('.spot').forEach((e) => e.classList.remove('spot'));
-  const T = !U.title && !S.over && S.tut > 0 && !busyUi() && TUT[S.tut];
+  const T = !U.title && !S.over && S.tut > 0 && !busyUi() && tutNow();
   if (!T || !T.sel) return;
   const els = [...document.querySelectorAll(T.sel)];
   const el = els[els.length - 1];
@@ -11833,7 +11800,7 @@ const VIEW = { map: tabMap, desk: tabDesk, men: tabMen, foes: tabFoes, nets: tab
 // Место на вкладке: прокрутка страницы и списков, раскрытые строки
 const START = {
   map: { city: 'ny', net: '' },
-  men: { sub: 'men', cand: null, skill: '' },
+  men: { sub: 'men', cand: null },
   foes: { fam: 'red' },
   help: { help: 'goal' },
 };
@@ -12153,9 +12120,6 @@ const A = {
     else U.fam = k === 'don' ? id : byId(id).f;
     U.look = k === 'don' ? '.don' : '#card-' + id;
     Snd.play('paper');
-  },
-  skill(v) {
-    U.skill = U.skill === v ? '' : v;
   },
   toMan(v) {
     U.look = '#card-' + v;
@@ -13143,7 +13107,7 @@ GAME.en = (addEventListener) => {
 
 const LANG = 'en';
 const AUTHOR = 'https://enifimov.itch.io/dons-view/purchase';
-const VERSION = '1.45';
+const VERSION = '1.47';
 const CITIES = [
   { id: 'ny', name: 'New York', at: 'in New York', cx: 210, x: 40, fam: 'red', chief: 'Captain O’Hara' },
   { id: 'fl', name: 'Florida', at: 'in Florida', cx: 600, x: 430, fam: 'violet', chief: 'Sheriff Pruitt' },
@@ -18719,7 +18683,6 @@ const U = {
   sub: 'men',
   fam: 'red',
   cand: null,
-  skill: '',
   net: '',
   city: 'ny',
   help: 'goal',
@@ -19254,19 +19217,9 @@ ${heatPanel(e)}
 <section class="panel chron"><h2>Chronicle</h2><ol data-keep="chronicle">${logRows(S.log.slice(0, 60))}</ol><div class="row">${btn('stats', 'sum', 'Game history')}</div></section></div></div>`;
 }
 const whoCan = (s) => S.fam.filter((m) => m.specs.includes(s));
-function skillRow(names) {
-  const v = SPECS[U.skill] ? U.skill : '',
-    men = v ? whoCan(v) : [];
-  return `<div class="skills">${SPEC_IDS.map((s) => {
-    const n = whoCan(s).length;
-    return `<button type="button" class="${n ? '' : 'none'}" data-a="skill" data-v="${s}" aria-pressed="${s === v}">${specIcon(s)}<b>${SPECS[s].name}</b><em>${n || 'none'}</em></button>`;
-  }).join(
-    '',
-  )}</div>${v ? `<p class="skfx"><b>${SPECS[v].name}.</b> ${SPECS[v].fx} ${men.length && !names ? '' : men.length ? `In the family: ${men.map((m) => nm('who:' + m.d, esc(m.nick))).join(', ')}.` : `You don’t have ${SPECS[v].who}.`}</p>` : ''}`;
-}
 const roster = () =>
-  `<section class="panel ros"><h2>Your Men</h2>${skillRow()}<div class="men">${famSorted()
-    .map((m) => manChip(m, U.skill && m.specs.includes(U.skill), 'toMan', [], true))
+  `<section class="panel ros"><h2>Your Men</h2><div class="men">${famSorted()
+    .map((m) => manChip(m, false, 'toMan', [], true))
     .join('')}</div></section>`;
 const famSorted = () => S.fam.slice().sort((a, b) => b.rank - a.rank || b.str - a.str);
 function tabMen() {
@@ -19291,7 +19244,6 @@ function tabMen() {
       stop = crowded() ? 'no room in the family' : purse() < c.price ? 'not enough money' : '';
     return (
       sub +
-      `<section class="panel ros"><h2>Who You Have</h2>${skillRow(true)}</section>` +
       `<div class="recr"><ul class="rlist">${cands
         .map((id) => {
           const x = S.cand[id];
@@ -19756,38 +19708,73 @@ function modal() {
   if (S.event && !(U.modal && ['talk', 'aim'].includes(U.modal.k))) return MODAL.event();
   return U.modal ? MODAL[U.modal.k](U.modal) : '';
 }
+const tookIt = () => S.nodes.ny_2.o === 'player';
+const awayFrom = () => U.sel !== 'ny_2' || (narrow() && !U.sheet);
+const TUT_BACK = {
+  t: 'Back to business, Don. Tap the brothel {the business called} on the map.',
+  s: 'Tap the brothel {the business called}',
+  sel: '[data-a=node][data-v=ny_2]',
+  tab: 'map',
+};
+const TUT_REST = {
+  t: 'Not everything went right the first time, but it happens. The men have already been out on a job this week. End the week and we’ll try again.',
+  s: 'End the week',
+  sel: '[data-a=end]',
+};
+const tutNow = () => {
+  const T = S.tut > 0 && TUT[S.tut];
+  return T && ((T.alt && T.alt()) || T);
+};
+const tutText = (t) =>
+  t
+    .replace('{red}', FAMS.red.name)
+    .replace('{yours}', S.you.last)
+    .replace('{the business called}', place(NODE.ny_2))
+    .replace('{all}', { 3: 'three', 4: 'four', 5: 'five' }[netSize('prostitution')]);
 const TUT = [
   null,
   {
     t: 'Good evening, Don {yours}. I’m Luigi. This is my restaurant, and it’s your office. Let’s start small: there’s a brothel across the street, {the business called}, held by the {red} family. Tap it on the map.',
     sel: '[data-a=node][data-v=ny_2]',
+    s: 'Tap the brothel {the business called}',
     tab: 'map',
-    ok: () => U.picked === 'ny_2',
+    ok: () => U.picked === 'ny_2' || tookIt(),
   },
   {
     t: 'Here you can see what the place brings in and how it’s defended. Now put a crew together. Tap the portraits of two or three men and make sure the crew is stronger than the defense.',
+    s: 'Pick two or three men',
     sel: '#crew .men',
     tab: 'map',
-    ok: () => U.sel === 'ny_2' && U.crew.length >= 2,
+    alt: () => (!free().length ? TUT_REST : awayFrom() ? TUT_BACK : null),
+    ok: () => tookIt() || (U.sel === 'ny_2' && U.crew.length >= Math.max(1, Math.min(2, free().length))),
   },
   {
     t: 'The odds are on our side, and there are hardly any guards. Press “Take over”.',
+    s: 'Press “Take over”',
     sel: '#acts [data-v=capture]',
     tab: 'map',
-    ok: () => S.nodes.ny_2.o === 'player' && !S.result && !U.fx,
+    alt: () => (!free().length ? TUT_REST : awayFrom() ? TUT_BACK : !U.crew.length ? TUT[2] : null),
+    ok: () => tookIt() && !S.result && !U.fx,
   },
   {
     t: 'Nice clean work. You now have two brothels out of {all}. Get them all, and the network is complete: income goes up, and the whole family gets a bonus. And there was a man inside looking for work. Open the “Family” tab and choose “Candidates”.',
+    s: 'Open “Family”, then “Candidates”',
     sel: '[data-a=tab][data-v=men], [data-a=sub][data-v=cand]',
     ok: () => U.tab === 'men' && U.sub === 'cand',
   },
   {
     t: 'Look at his dossier. The stronger a man is, the more he costs to hire and the higher his wage. Take him in or turn him down.',
+    s: 'Hire the candidate or turn him away',
     sel: '#dos .row',
     tab: 'men',
     ok: () => !S.cand.ny_2,
   },
-  { t: 'Now about money. Open “The Don’s Office”.', sel: '[data-a=tab][data-v=desk]', ok: () => U.tab === 'desk' },
+  {
+    t: 'Now about money. Open “The Don’s Office”.',
+    s: 'Open “The Don’s Office”',
+    sel: '[data-a=tab][data-v=desk]',
+    ok: () => U.tab === 'desk',
+  },
   {
     t: 'Wages are paid only in clean money, and businesses mostly bring in dirty. My restaurant launders it by itself at the end of every week. If there is ever too much dirty money, you’ll see a warning here.',
     sel: '#wash .wline',
@@ -19796,11 +19783,13 @@ const TUT = [
   },
   {
     t: 'The old owners will want it back. Find the brothel {the business called} on the map and hire a guard for it.',
+    s: 'Hire a guard: {the business called}',
     sel: '[data-a=node][data-v=ny_2], #guards [data-v="ny_2:1"]',
     ok: () => S.nodes.ny_2.g >= 2 || S.nodes.ny_2.o !== 'player' || purse() < RULE.guardHire,
   },
   {
     t: 'That’s all for today. Each man can do one job a week. Once you’ve given your orders, end the week: the money comes in, and the other families make their moves.',
+    s: 'End the week',
     sel: '[data-a=end]',
     ok: () => S.week > 1 && !S.paper && !U.fx,
   },
@@ -19914,10 +19903,10 @@ const HINTS = [
 ];
 function guide() {
   if (U.title || U.fx || S.over) return '';
-  const T = S.tut > 0 && TUT[S.tut],
+  const T = tutNow(),
     hid = busyUi();
   if (T && !hid && U.fold === S.tut)
-    return `<button type="button" class="bub mini" data-a="tutBack">${photo(LUIGI, { stamp: '' })}<span><b>Luigi</b>What do I do?</span></button>`;
+    return `<button type="button" class="bub mini" data-a="tutBack">${photo(LUIGI, { stamp: '' })}<span><b>Now</b>${tutText(T.s)}</span></button>`;
   if (T && !hid && U.arm === 'skip')
     return bubble(
       'Skip the tutorial, Don? If you get stuck, all the rules are in the guide.',
@@ -19926,11 +19915,7 @@ function guide() {
     );
   if (T && !hid)
     return bubble(
-      T.t
-        .replace('{red}', FAMS.red.name)
-        .replace('{yours}', S.you.last)
-        .replace('{the business called}', place(NODE.ny_2))
-        .replace('{all}', { 3: 'three', 4: 'four', 5: 'five' }[netSize('prostitution')]),
+      tutText(T.t),
       `${T.b ? btn('tutNext', '', T.b, { c: 'gold' }) : btn('tutOk', '', 'Got it', { c: 'gold' })}${T.tab && U.tab !== T.tab ? btn('tab', T.tab, 'Show me') : ''}${S.tut < TUT.length - 1 ? '<button type="button" class="skip" data-a="tutAsk">Skip the tutorial</button>' : ''}`,
       `Step ${S.tut} of ${TUT.length - 1}`,
     );
@@ -19960,7 +19945,7 @@ function tutorTick() {
 }
 function spotlight() {
   document.querySelectorAll('.spot').forEach((e) => e.classList.remove('spot'));
-  const T = !U.title && !S.over && S.tut > 0 && !busyUi() && TUT[S.tut];
+  const T = !U.title && !S.over && S.tut > 0 && !busyUi() && tutNow();
   if (!T || !T.sel) return;
   const els = [...document.querySelectorAll(T.sel)];
   const el = els[els.length - 1];
@@ -19976,7 +19961,7 @@ function spotlight() {
 const VIEW = { map: tabMap, desk: tabDesk, men: tabMen, foes: tabFoes, nets: tabNets, help: tabHelp };
 const START = {
   map: { city: 'ny', net: '' },
-  men: { sub: 'men', cand: null, skill: '' },
+  men: { sub: 'men', cand: null },
   foes: { fam: 'red' },
   help: { help: 'goal' },
 };
@@ -20289,9 +20274,6 @@ const A = {
     else U.fam = k === 'don' ? id : byId(id).f;
     U.look = k === 'don' ? '.don' : '#card-' + id;
     Snd.play('paper');
-  },
-  skill(v) {
-    U.skill = U.skill === v ? '' : v;
   },
   toMan(v) {
     U.look = '#card-' + v;
